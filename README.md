@@ -3,6 +3,8 @@
 Yitzchak Shmalo, Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and
 Engineering, The Hebrew University of Jerusalem.
 
+Zenodo: https://doi.org/10.5281/zenodo.24750861
+
 We study how many membership questions "is x in F(x)?" are needed to find a fixed point of a set-valued map F on a
 prolate spheroid D in R^n, n >= 3, with one semi-axis a > 1 and the others 1. The values of F contain balls of radius
 r = tau + eta, where tau is the largest inradius of a simplex in D, with centers moving at speed at most L, and the

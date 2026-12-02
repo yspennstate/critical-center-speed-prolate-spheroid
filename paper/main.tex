@@ -1,0 +1,2231 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{longtable}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\dH}{d_{\mathrm H}}
+\setlength{\emergencystretch}{2.5em}
+
+\begin{document}
+\raggedbottom
+
+\title[Fixed-point search in a prolate spheroid]{The critical center speed for fixed-point search in a prolate
+spheroid}
+\author{Yitzchak Shmalo}
+\date{December 2026}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and
+Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+\subjclass[2020]{47H10, 52A20, 52A40, 68Q17}
+\keywords{Kakutani fixed point, set-valued map, query complexity, membership oracle, inscribed simplex,
+ellipsoid, prolate spheroid}
+
+\begin{abstract}
+We study how many membership questions ``is $x\in F(x)$?'' are needed to find a fixed point of a set-valued map
+$F$ on a prolate spheroid $D\subset\R^n$, $n\ge3$, with one semi-axis $a>1$ and the others $1$. The values of $F$
+contain balls of radius $r=\tau+\eta$, where $\tau$ is the largest inradius of a simplex in $D$, with centers moving
+at speed at most $L$, and the values move at rate at most $H$ in the Hausdorff metric. We find an explicit critical center
+speed $L_c>1$. At $L=L_c$ and $r=\tau$ the number of questions is of order $H^{n/(n+\gamma)}$ with
+$\gamma=2(n-1)/(3n-4)$, and we determine the order for all small $|\eta|$. Below $L_c$ the order is $H^{n/(n+1)}$, as
+in the ball, so the order jumps at $L_c$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+A fixed-point theorem for set-valued maps says when a fixed point exists. A search problem asks how much one must
+learn about the map to find one. In~\cite{CR} the maps are those of Definition~\ref{def:class} below: every value
+contains a ball of radius $r$, and the centers of these balls can be chosen to move at speed at most $L$. On a convex
+body $D$, every such map has a fixed point exactly when $r$ is at least the critical radius $\tau(D)$, the largest
+inradius of a simplex contained in $D$, and~\cite{CR} studies how an algorithm that may only ask whether a point
+$x$ lies in $F(x)$ finds an exact fixed point. When the values also move at rate at most $H$ in the Hausdorff
+metric, the map has a closed graph and Kakutani's theorem~\cite{Kakutani} gives a fixed point for every $r>0$; the
+question is how many questions are needed. For single-valued maps accessed by function evaluation, Hirsch,
+Papadimitriou and Vavasis~\cite{HPV} showed that any algorithm for approximate fixed points can need, in the worst
+case, a number of evaluations exponential both in the dimension and in the number of digits of accuracy, and
+Sikorski's monograph~\cite{Sikorski} treats the complexity of computing fixed points from function values at
+length. Here the oracle is weaker, a membership question, and the maps are
+set-valued. On the unit ball this was answered in~\cite{BallRates} near the critical
+radius. The ball has a critical center speed $L_c=n/\sqrt{n^2-1}$. At $r=\tau$ the order is $H^{n/(n+1)}$ for
+$L<L_c$ and $H$ for $L>L_c$~\cite[Theorems~1.6 and~1.7]{BallRates}, and the case $L=L_c$ is left open there.
+
+Here we treat the prolate spheroid, whose simplices of largest inradius are determined in~\cite{Inradius}. We
+prove that the prolate spheroid has a critical center speed $L_c$, given by~\eqref{eq:Lcintro} below. At $L=L_c$ and
+$r=\tau$ the number of questions is of order $H^{n/(n+\gamma)}$ with $\gamma=2(n-1)/(3n-4)$ (Theorem~\ref{thm:A}).
+Below $L_c$ it is of order $H^{n/(n+1)}$, as in the ball (Theorem~\ref{thm:B}). For $n\ge3$ we have
+$\frac23<\gamma<1$, so the order at the critical speed lies strictly between the two orders found on the ball, and
+it jumps at $L_c$.
+
+\subsection{The model}\label{sec:model}
+Let $D\subset\R^n$ be a convex body, that is, a compact convex set with nonempty interior, and let $B$ be the
+closed Euclidean unit ball. For $r>0$ put $K=D+rB$, the set of points within distance $r$ of $D$. We use the class
+of set-valued maps of~\cite{CR} and~\cite{BallRates}.
+
+\begin{definition}[{\cite[Definition~1.1]{CR}}]\label{def:class}
+Let $r>0$ and $L\ge0$. The \emph{class} $\cF(D,r,L)$ consists of the maps $F$ that assign to each $x\in K$ a nonempty
+compact convex set $F(x)\subset K$ with the following property: for every $k\le n$ and all points
+$x_1,\dots,x_k\in K$ there are points $c_1,\dots,c_k$ with
+\[
+c_i+rB\subset F(x_i)\quad\text{and}\quad |c_i-c_j|\le L|x_i-x_j|\qquad(1\le i,j\le k).
+\]
+\end{definition}
+
+So every value contains a ball of radius $r$, and for any $n$ points the balls can be chosen with centers that
+move at most $L$ times as fast as the points. We call $L$ the \emph{center speed}. The centers may depend on the
+whole sample $x_1,\dots,x_k$. A \emph{fixed point} of $F$ is a point $x\in K$ with $x\in F(x)$, and $\Fix F$ is the
+set of fixed points. For compact sets $X,Y\subset\R^n$,
+\[
+\dH(X,Y)=\max\Bigl\{\max_{x\in X}\dist(x,Y),\ \max_{y\in Y}\dist(y,X)\Bigr\}
+\]
+is their Hausdorff distance, where $\dist(x,Y)=\min_{y\in Y}|x-y|$.
+
+\begin{definition}[{\cite[Definition~1.2]{BallRates}}]\label{def:hclass}
+For $H\ge0$, the class $\cF_H(D,r,L)$ consists of the maps $F\in\cF(D,r,L)$ with $\dH(F(x),F(y))\le H|x-y|$ for all
+$x,y\in K$. We call $H$ the \emph{Hausdorff modulus} of $F$.
+\end{definition}
+
+The \emph{critical radius} of $D$ is
+\[
+\tau(D)=\max\{\text{inradius of }S:\ S\subset D\text{ an }n\text{-simplex}\},
+\]
+where the inradius of a simplex is the radius of the largest ball it contains. Every $F\in\cF(D,r,L)$ has a fixed
+point when $r\ge\tau(D)$, and for $r<\tau(D)$ some map in $\cF(D,r,0)$ has none~\cite[Theorem~1.2]{CR}. A map in
+$\cF_H(D,r,L)$ has a closed graph, so by Kakutani's theorem~\cite{Kakutani} it has a fixed point for every $r>0$.
+
+An algorithm may ask, for a point $x\in K$ of its choice, the single bit ``is $x\in F(x)$?''. It may choose each
+question after seeing the earlier answers and may use random coins. After its questions it outputs one point, and
+it succeeds if that point is a fixed point of $F$. A \emph{nonadaptive list} is a finite set $Q\subset K$; it
+succeeds on $F$ if $Q\cap\Fix F\ne\emptyset$. A list $Q$ that succeeds on every map of a class gives a
+deterministic algorithm with $|Q|-1$ questions: ask the points of $Q$ but one in turn, output the first point that
+answers ``yes'', and output the remaining point if none does.
+
+\begin{definition}[{\cite[Definition~1.4]{BallRates}}]\label{def:N}
+For $p\in(0,1]$ let $N_p(D,r,L,H)$ be the least integer $q\ge0$ such that some randomized algorithm with $q$
+questions outputs a fixed point with probability at least $p$ for every $F\in\cF_H(D,r,L)$. If no such $q$ exists
+the value is $\infty$.
+\end{definition}
+
+From now on $D=AB$ is the prolate spheroid of Section~\ref{sec:notation}, with critical radius $\tau=\tau(D)$
+given by~\eqref{eq:tau} below, and we write
+\[
+r=\tau+\eta,\qquad \zeta=\max\{0,-\eta\},\qquad N_p(\eta,L,H)=N_p(D,\tau+\eta,L,H).
+\]
+So $\eta$ is the margin of the radius over the critical radius, and $\zeta>0$ means that $r$ is below it. We write
+$X\asymp Y$ if $cY\le X\le CY$ for positive constants $c,C$ that depend only on the parameters named in the
+statement.
+
+\subsection{Results}\label{sec:results}
+Let $n\ge3$ and $a>1$. The \emph{critical center speed} of $D$ is the number
+\begin{equation}\label{eq:Lcintro}
+L_c=\sqrt{1+\frac{1}{a^2\bigl((1+(n-1)a)^2-1\bigr)}}
+\end{equation}
+of Definition~\ref{def:Lc}, and we put $\gamma=2(n-1)/(3n-4)$. At $a=1$ the formula gives the critical speed
+$n/\sqrt{n^2-1}$ of the ball, and $L_c$ decreases to $1$ as $a\to\infty$. Section~\ref{sec:geometry} explains where
+$L_c$ comes from: it is the least vertex speed at which a facet of a simplex of largest inradius can move at unit
+rate with its vertices kept on $\partial D$ (Proposition~\ref{prop:speedbound} and Lemma~\ref{lem:motions}). In
+both theorems $\eta^{-n/2}$ is read as $\infty$ at $\eta=0$, so that at $\eta=0$ the minimum is the power of $H$.
+
+\begin{theorem}[the critical speed]\label{thm:A}
+Let $n\ge3$, $a>1$ and $p\in(0,1]$. There are positive constants $c,C,\eta_0,H_0$, depending only on $n$, $a$ and $p$,
+such that for $H\ge H_0$:
+\begin{enumerate}
+\item if $0\le\eta\le\eta_0$, then $N_p(\eta,L_c,H)+1\asymp\min\bigl\{\eta^{-n/2},\,H^{n/(n+\gamma)}\bigr\}$;
+\item if $0<\zeta\le\eta_0$, then $N_p(\eta,L_c,H)+1\asymp H^{n/(n+\gamma)}+H\zeta^{\gamma/2}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[other speeds]\label{thm:B}
+Let $n\ge3$, $a>1$ and $p\in(0,1]$.
+\begin{enumerate}
+\item For each $L$ with $0\le L<L_c$ there are positive constants $c,C,\eta_0,H_0$, depending only on $n$, $a$, $L$
+and $p$, such that for $H\ge H_0$
+\[
+N_p(\eta,L,H)+1\asymp
+\begin{cases}
+\min\bigl\{\eta^{-n/2},\,H^{n/(n+1)}\bigr\},&0\le\eta\le\eta_0,\\
+H^{n/(n+1)}+H\sqrt\zeta,&0<\zeta\le\eta_0 .
+\end{cases}
+\]
+\item For each $L>L_c$ there are positive constants $c$ and $H_0$, depending only on $n$, $a$ and $p$ (not on $L$,
+since the classes grow with $L$), and $C$,
+depending only on $n$, $a$ and $L$, such that for $H\ge H_0$
+\[
+cH^{n/(n+\gamma)}\le N_p(0,L,H)+1\le C(1+H).
+\]
+\end{enumerate}
+\end{theorem}
+
+In both theorems the upper bounds come from deterministic nonadaptive lists, and the lower bounds hold for adaptive
+randomized algorithms. The theorems are proved in Section~\ref{sec:assembly}. Since
+$n/(n+\gamma)>n/(n+1)$, the order of $N_p(0,L,H)$ for large $H$ is larger for every $L\ge L_c$ than for every
+$L<L_c$. On the ball the order above $L_c$ is $H$~\cite[Theorem~1.7]{BallRates}; on the spheroid
+Theorem~\ref{thm:B}(2) places it between $H^{n/(n+\gamma)}$ and $H$, and the exact order above $L_c$ is not treated
+here. Two constants of Section~\ref{sec:support} vanish as $a\downarrow1$, so the theorems say nothing about the
+ball, where the case $L=L_c$ remains open.
+
+\begin{example}
+Take $n=3$ and $a=2$. Then $\tau=2/5$, $L_c=\sqrt{97/96}\approx1.0052$ (rounded to four decimals) and $\gamma=4/5$.
+For maps with center speed $L_c$ the number of questions at $r=\tau$ is of order $H^{15/19}$; for any fixed speed
+below $L_c$ it is of order $H^{3/4}$. The unit ball of $\R^3$ has $\tau=1/3$ and $L_c=3/(2\sqrt2)\approx1.0607$.
+In dimension four the two exponents are $16/19$ and $4/5$.
+\end{example}
+
+\subsection{The new estimate}\label{sec:idea}
+The upper bounds start from the anchor of~\cite{CR}. If no question so far was answered ``yes'', there is a simplex
+in $D$, the contact simplex, with incenter $v$ and inradius $s\le\tau$, and the ball about $v$ of radius
+$(r-s)/(1+L)$ consists of fixed points (Proposition~\ref{prop:anchor}). A grid finds a fixed point unless $v$ lies
+within a small distance $R$ of the center of $D$ and $s$ within $CR^2$ of $\tau$. For the remaining maps one asks
+at points $y$ in the direction $-u_i$ from $v$, where $u_i$ is a facet normal of the contact simplex. If such a
+point $y$ is not fixed and $w$ is a negative normal at $y$ (a unit vector that separates $y$ from $F(y)$) with $w$
+close to $u_i$, then $w\cdot(y-v)$ is close to $-|y-v|$, the smallest value the Cauchy--Schwarz inequality allows.
+
+On the ball the argument of~\cite[Section~5.2]{BallRates} gives a lower bound of about $-(L/L_c)|y-v|$ for the same
+quantity. For $L<L_c$ this is larger than $-|y-v|$, so such a point $y$ must be fixed, and a star of points at one
+distance in all directions excludes the remaining maps with $C(R^{-n}+HR)$ questions, which is of order
+$H^{n/(n+1)}$ for the best $R$. At $L=L_c$ the two bounds coincide, and the star fails. The new estimate is the
+support inequality, Theorem~\ref{thm:support}: with $d=|y-v|$, $\psi$ the sine of the angle between $u_i$ and the
+long axis, and $\xi=|w-u_i|$,
+\begin{equation}\label{eq:supportintro}
+w\cdot(y-v)>r-s-\frac L{L_c}\,d+c\,d\psi^2+c\,d^2+c\,(\psi+\sqrt d)\,\xi-C(R^2+Rd).
+\end{equation}
+At $L=L_c$ the terms $c\,d\psi^2$ and $c\,d^2$ decide. The first comes from the speed bound of
+Proposition~\ref{prop:speedbound}, which is strict unless the facet normal points along the long axis; the second
+comes from the curvature of $\partial D$. Together they force a point at distance $R^\gamma$ from $v$ in the
+direction $-u_i$ to be fixed unless $u_i$ is close to the axis, and a \emph{polar mesh}, a set of points at distance
+about $R^\gamma$ from the center whose directions are finest near the two ends of the long axis
+(Section~\ref{sec:polarmesh}), then
+finds a fixed point with $C(R^{-n}+HR^\gamma)$ questions. With $R=H^{-1/(n+\gamma)}$ this is of order
+$H^{n/(n+\gamma)}$. The lower bound of Section~\ref{sec:stopped} shows that the mesh cannot be improved: the maps
+slide a simplex of largest inradius along the long axis with its vertices at exactly the speed $L_c$, and stop it at a
+random distance of order $R^\gamma$.
+
+\subsection{Organization}
+Table~\ref{tab:map} lists the sections. A table of all symbols, in the order in which they first appear, is in
+Appendix~\ref{app:symbols}.
+
+\begin{table}[tbp]
+\centering
+\caption{The sections of the paper: for each section, what it proves and which earlier results it uses.}\label{tab:map}
+\begin{tabular}{@{}lp{0.72\textwidth}@{}}
+\toprule
+Section & Content\\
+\midrule
+\ref{sec:prelim} & Good centers, negative normals and the anchor, from~\cite{CR,BallRates}\\
+\ref{sec:geometry} & Simplices of largest inradius in $D$, the axial frame, the speed bound and $L_c$\\
+\ref{sec:contact} & The contact simplex is close to an optimal one; one facet normal serves a whole region\\
+\ref{sec:support} & The support inequality~\eqref{eq:supportintro}\\
+\ref{sec:mesh} & Grids, the polar mesh, and the upper bound of Theorem~\ref{thm:A}\\
+\ref{sec:stopped} & Sliding simplices, random maps, and the lower bound of Theorem~\ref{thm:A}\\
+\ref{sec:offcritical} & Speeds below and above $L_c$; proofs of Theorems~\ref{thm:A} and~\ref{thm:B}\\
+\ref{sec:questions} & Questions\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Preliminaries}\label{sec:prelim}
+
+This section restates the tools of~\cite[Section~2]{BallRates} that we use. They hold on every convex body $D$, and
+the proofs are in~\cite{BallRates} and~\cite{CR}.
+
+\subsection{Good centers and negative normals}
+Fix $F\in\cF(D,r,L)$. For $y\in K$ let
+\[
+E(y)=\{c\in\R^n:\ c+rB\subset F(y)\}
+\]
+be the set of \emph{good centers} at $y$. It is compact, convex and nonempty, and it lies in $D$~\cite[Section~2.1]{CR}.
+A point $y$ is a fixed point as soon as $\dist(y,E(y))\le r$, since then $y\in c+rB\subset F(y)$ for a nearest good
+center $c$.
+
+If $y$ is not a fixed point, then $y\notin F(y)$, and since $F(y)$ is compact and convex there is a unit vector
+$w$ that separates $y$ strictly from $F(y)$: $w\cdot y>\max_{x\in F(y)}w\cdot x$. We call such a vector a
+\emph{negative normal} at $y$. For every good center $c\in E(y)$ the ball $c+rB$ lies in $F(y)$, so
+\begin{equation}\label{eq:negnormal}
+w\cdot(c-y)<-r\qquad(c\in E(y)).
+\end{equation}
+If moreover $F\in\cF_H(D,r,L)$, then the support functions of $F(x)$ and $F(y)$ differ by at most $H|x-y|$, and the
+same computation at a point $x$ that is not fixed, with negative normal $w$, gives
+\begin{equation}\label{eq:negnormal2}
+w\cdot(c-x)<-r+H|x-y|\qquad(c\in E(y)).
+\end{equation}
+
+\subsection{The anchor}
+For an anchor $v\in D$ and a site $y\in K$ let
+\[
+A_y(v)=D\cap\bigl(E(y)+L|v-y|B\bigr),
+\]
+a nonempty compact convex subset of $D$. By~\cite[Lemma~2.2]{BallRates}, for each $v\in D$ any $k\le n$ of the sets
+$A_y(v)$, $y\in K$, have a common point. This uses the one-point case of the Kirszbraun--Valentine extension theorem~\cite{Kirszbraun,Valentine}, in
+the form of~\cite[Lemma~2.1]{BallRates}:
+given the centers $c_i$ of Definition~\ref{def:class} at the sites $y_i$, there is $b\in\conv\{c_i\}\subset D$ with
+$|b-c_i|\le L|v-y_i|$ for all $i$ (the nearest-point projection onto $\conv\{c_i\}$ fixes each $c_i$ and does not
+increase distances, so a point given by the extension theorem may be moved into the hull). Let $\mathcal A(v)$ be the closure of $\{A_y(v):y\in K\}$ in the Hausdorff
+metric. Any $k\le n$ members of $\mathcal A(v)$ still have a common point, a limit of common points of
+approximating members.
+
+\begin{lemma}[contact simplex {\cite[Lemma~3.1]{CR}}]\label{lem:contact}
+Let $\mathcal A$ be a family of nonempty compact convex subsets of $D$, closed in the Hausdorff metric, any $k\le
+n$ of whose members have a common point. Let $\varphi(c)=\max_{X\in\mathcal A}\dist(c,X)$, let
+$s=\min_{c\in\R^n}\varphi(c)$, and let $v$ be a point where the minimum is attained. If $s>0$, there are members
+$X_0,\dots,X_n$ of $\mathcal A$, unit vectors $u_0,\dots,u_n$ and weights $\beta_0,\dots,\beta_n>0$ with
+$\sum_i\beta_i=1$ and $\sum_i\beta_iu_i=0$, such that
+\begin{enumerate}
+\item $S=\{x:\ u_i\cdot(x-v)\ge-s,\ i=0,\dots,n\}$ is an $n$-simplex with inscribed ball $v+sB$;
+\item $u_i\cdot(x-v)\le-s$ for every $x\in X_i$, and $\dist(v,X_i)=s$;
+\item $S\subset D$.
+\end{enumerate}
+In particular $s\le\tau(D)$.
+\end{lemma}
+
+We call $S$ the \emph{contact simplex}, the $u_i$ its \emph{facet normals}, and $X_i$ the set \emph{faced} by the
+facet with normal $u_i$. The facet normals are the inward unit normals of $S$, so the notation agrees with
+Section~\ref{sec:simplexfacts}, and the weights $\beta_i$ are the incenter weights of $S$. Part (3) is proved
+in~\cite{CR} by the following argument, which we use again in Section~\ref{sec:contact}.
+
+\begin{lemma}[witnesses, after {\cite[proof of Lemma~3.1(3)]{CR}}]\label{lem:witness}
+Let $S=\{x:\ u_i\cdot(x-v)\ge-s,\ i=0,\dots,n\}$ be an $n$-simplex, and suppose that for each $i$ there is a point
+$c_i\in D$ with $u_k\cdot(c_i-v)\le-s$ for all $k\ne i$. Then $S\subset D$. More precisely, for each $l$ the
+vertex of $S$ opposite the facet with normal $u_l$ is a convex combination of $c_0,\dots,c_n$ in which $c_l$ has
+positive weight.
+\end{lemma}
+
+\begin{proof}
+Let $\lambda_0,\dots,\lambda_n$ be the barycentric coordinates of $S$, with $\lambda_j$ vanishing on the facet with
+normal $u_j$. Then $\lambda_j$ is a positive multiple of $u_j\cdot(x-v)+s$, so $\lambda_j(c_i)\le0$ for $j\ne i$,
+and $\lambda_i(c_i)=1-\sum_{j\ne i}\lambda_j(c_i)\ge1$. The matrix $W$ with entries $W_{ji}=\lambda_j(c_i)$ has
+columns summing to $1$ and nonpositive entries off the diagonal. Write $W=W_0-W_1$, with $W_0$ the diagonal
+part of $W$ and $W_1\ge0$. In column $i$, $(W_0)_{ii}-\sum_{j\ne i}(W_1)_{ji}=1$, so every column of $W_1W_0^{-1}$ has
+sum $1-1/(W_0)_{ii}<1$. Hence the series $\sum_{k\ge0}(W_1W_0^{-1})^k$ converges, its sum is
+$(I-W_1W_0^{-1})^{-1}$, and
+\[
+W^{-1}=W_0^{-1}(I-W_1W_0^{-1})^{-1}=W_0^{-1}\sum_{k\ge0}(W_1W_0^{-1})^k
+\]
+has nonnegative entries. Since every column of $W$ sums to $1$, so does every column of $W^{-1}$: with $\mathbf 1$
+the vector of ones, $\mathbf 1^TW=\mathbf 1^T$ gives $\mathbf 1^TW^{-1}=\mathbf 1^T$. Now $\sum_iW_{ji}(W^{-1})_{il}=\delta_{jl}$ says that the point
+$\sum_i(W^{-1})_{il}c_i$ has barycentric coordinates $\delta_{jl}$, so it is the vertex of $S$ opposite the facet
+with normal $u_l$, and it is a convex combination of the $c_i$. The weight of $c_l$ in it is
+$(W^{-1})_{ll}\ge1/(W_0)_{ll}>0$, the first term of the series. As $D$ is convex, the vertices of $S$ lie in $D$,
+and so does $S$.
+\end{proof}
+
+\begin{proposition}[anchor {\cite[Proposition~2.4]{BallRates}}]\label{prop:anchor}
+For every $F\in\cF(D,r,L)$ there is $v\in D$ that minimizes $c\mapsto\max_{X\in\mathcal A(v)}\dist(c,X)$. Writing
+$s$ for the minimum, $s\le\tau(D)$, and if $s>0$, Lemma~\ref{lem:contact} applies to $\mathcal A(v)$ at the point
+$v$. If $r\ge s$, then
+\[
+v+\frac{r-s}{1+L}B\subset\Fix F.
+\]
+\end{proposition}
+
+We call $v$ the \emph{anchor} of $F$ and $s$ its \emph{contact radius}, and fix one anchor for each map. Two facts
+from the proof are used below. First, $\dist(v,A_y(v))\le s$ for every $y\in K$, so there is a good center
+$b\in E(y)$ with
+\begin{equation}\label{eq:goodnear}
+|b-v|\le s+L|v-y| .
+\end{equation}
+Second, if $s>0$, then for every set $J$ of at most $n-1$ indices and every $y\in K$ the sets $A_y(v)$ and $X_k$,
+$k\in J$, have a common point $c\in D$; it satisfies $u_k\cdot(c-v)\le-s$ for $k\in J$ by
+Lemma~\ref{lem:contact}(2), and there is $b\in E(y)$ with $|c-b|\le L|v-y|$.
+
+\section{Optimal simplices in a prolate spheroid}\label{sec:geometry}
+
+This section collects the geometry of the simplices of largest inradius in a prolate spheroid. The results are used in every later section.
+
+\subsection{The spheroid}\label{sec:notation}
+Throughout, $n\ge3$, $B$ is the closed Euclidean unit ball of $\R^n$, $e=e_1$ is the first coordinate vector and
+$a\ge1$. Put
+\[
+A=\operatorname{diag}(a,1,\dots,1),\qquad D=AB=\Bigl\{y\in\R^n:\ \frac{y_1^2}{a^2}+y_2^2+\dots+y_n^2\le1\Bigr\}.
+\]
+So $D$ is a prolate spheroid with one long semi-axis of length $a$ along $e$ and $n-1$ semi-axes of length $1$;
+for $a=1$ it is the ball. Every prolate spheroid is the image of such a $D$ under a similarity, and a similarity
+multiplies all radii by one factor and leaves both Lipschitz constants of Section~\ref{sec:intro} unchanged, so
+this normalization loses nothing. We use the numbers
+\begin{equation}\label{eq:tau}
+\tau=\frac{a}{1+(n-1)a},\qquad h=\frac\tau a=\frac1{1+(n-1)a},\qquad \mu=1-\frac1{a^2}\in[0,1).
+\end{equation}
+The number $\tau$ is the critical radius $\tau(D)$ of $D$, by Lemma~\ref{lem:trace} below and~\cite{Inradius}.
+Here $\tr A^{-1}$ is the trace of $A^{-1}$, equal to $\frac1a+(n-1)=\frac1\tau$. Since $a\ge1$,
+$0<h\le\frac1n\le\tau<\frac1{n-1}$, with $h=\tau=\frac1n$ exactly for the ball. For a unit vector $u$,
+\begin{equation}\label{eq:Ainvnorm}
+|A^{-1}u|^2=\frac{(e\cdot u)^2}{a^2}+1-(e\cdot u)^2=1-\mu(e\cdot u)^2 .
+\end{equation}
+The boundary $\partial D$ is the set of points $y$ with $|A^{-1}y|=1$. At $y=Au$, $|u|=1$, the gradient of
+$|A^{-1}y|^2$ is $2A^{-2}y=2A^{-1}u$, so the outward unit normal of $\partial D$ at $Au$ is
+\begin{equation}\label{eq:outernormal}
+t(u)=\frac{A^{-1}u}{|A^{-1}u|}.
+\end{equation}
+For a unit vector $t$ we write $\Pi_{t^\perp}y=y-(t\cdot y)t$ for the orthogonal projection onto $t^\perp$.
+
+\subsection{Simplices and their incenters}\label{sec:simplexfacts}
+Let $S$ be an $n$-simplex in $\R^n$ with vertices $p_0,\dots,p_n$. Let $\lambda_0,\dots,\lambda_n$ be the
+barycentric coordinates of $S$, the affine functions with $\lambda_j(p_k)=\delta_{jk}$ and
+$\sum_j\lambda_j=1$. The function $\lambda_j$ vanishes on the facet $G_j$ opposite $p_j$ and is positive at $p_j$,
+so $\nabla\lambda_j$ is an inward normal of $G_j$. Write
+\[
+u_j=\frac{\nabla\lambda_j}{|\nabla\lambda_j|}
+\]
+for the inward unit normal of $G_j$, let $v$ be the incenter of $S$ and $s$ its inradius, the center and radius
+of the largest ball contained in $S$. Then
+\begin{equation}\label{eq:halfspaces}
+S=\{y:\ u_j\cdot(y-v)\ge-s\text{ for }j=0,\dots,n\},\qquad G_j=S\cap\{y:\ u_j\cdot(y-v)=-s\}.
+\end{equation}
+The following identities are standard; we include the short proofs.
+
+\begin{lemma}\label{lem:simplexid}
+Put $\beta_j=s|\nabla\lambda_j|$. Then $\beta_j=\lambda_j(v)>0$, and
+\[
+\sum_{j=0}^n\beta_j=1,\qquad v=\sum_{j=0}^n\beta_jp_j,\qquad \sum_{j=0}^n\beta_ju_j=0,\qquad
+\sum_{j=0}^n\beta_j\,p_ju_j^{T}=s\,I .
+\]
+Moreover $u_i\cdot(p_j-v)=-s$ for $i\ne j$.
+\end{lemma}
+
+\begin{proof}
+For a point $y\in G_j$ we have $\lambda_j(y)=0$ and $u_j\cdot(y-v)=-s$, so
+$0=\lambda_j(v)+\nabla\lambda_j\cdot(y-v)=\lambda_j(v)-s|\nabla\lambda_j|$. This gives $\beta_j=\lambda_j(v)$,
+which is positive because $v$ is an interior point. The first two identities follow from $\sum_j\lambda_j=1$ and
+$y=\sum_j\lambda_j(y)p_j$ at $y=v$. Since $\sum_j\lambda_j$ is constant, $\sum_j\nabla\lambda_j=0$, which is the
+third identity after multiplication by $s$. Differentiating the affine identity $y=\sum_j\lambda_j(y)p_j$ gives
+$I=\sum_jp_j\nabla\lambda_j^{T}=s^{-1}\sum_j\beta_jp_ju_j^{T}$. The last statement holds because $p_j\in G_i$
+for $i\ne j$.
+\end{proof}
+
+The ball $v+sB$ touches the facet $G_i$ at the point $T_i=v-su_i$. Its barycentric coordinates are
+$\lambda_j(T_i)=\beta_j-s|\nabla\lambda_j|\,u_j\cdot u_i=\beta_j(1-u_i\cdot u_j)$. We call
+\begin{equation}\label{eq:theta}
+\theta_{ij}=\beta_j(1-u_i\cdot u_j)\qquad(j\ne i)
+\end{equation}
+the \emph{tangency weights} of the facet $G_i$. They are positive, $\sum_{j\ne i}\theta_{ij}=1$, and
+\begin{equation}\label{eq:tangency}
+\sum_{j\ne i}\theta_{ij}\,p_j=T_i=v-su_i .
+\end{equation}
+
+\subsection{The trace identity}
+The next identity measures how far a simplex in $D$ is from having the largest possible inradius. It is the
+spheroid form of the trace inequality used for the ball in~\cite{BallRates}.
+
+\begin{lemma}[trace identity]\label{lem:trace}
+Let $S\subset D$ be an $n$-simplex, with the notation of Lemma~\ref{lem:simplexid}, and put $q_j=A^{-1}p_j$. Then
+\begin{equation}\label{eq:trace}
+\sum_{j=0}^n\beta_j\bigl(1-|q_j|^2+|q_j-u_j|^2\bigr)=2\Bigl(1-\frac s\tau\Bigr).
+\end{equation}
+Every term on the left is nonnegative. Consequently $s\le\tau$, and
+\begin{equation}\label{eq:tracebound}
+|A^{-1}v|^2\le2\Bigl(1-\frac s\tau\Bigr),\qquad\text{so}\qquad \tau-s\ge\frac{\tau}{2a^2}|v|^2 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Multiply the last identity of Lemma~\ref{lem:simplexid} by $A^{-1}$ and take the trace. Since
+$\tr(A^{-1}p_ju_j^{T})=u_j\cdot A^{-1}p_j=u_j\cdot q_j$, this gives $\sum_j\beta_j\,u_j\cdot q_j=s\tr
+A^{-1}=s/\tau$. As $|u_j|=1$,
+\[
+1-|q_j|^2+|q_j-u_j|^2=2-2u_j\cdot q_j ,
+\]
+and summing with the weights $\beta_j$, which add up to $1$, gives~\eqref{eq:trace}. The points $p_j$ lie in $D$,
+so $|q_j|\le1$ and every term is nonnegative; hence $s\le\tau$. Finally $A^{-1}v=\sum_j\beta_jq_j=
+\sum_j\beta_j(q_j-u_j)$ by Lemma~\ref{lem:simplexid}, and the Cauchy--Schwarz inequality gives
+$|A^{-1}v|^2\le\sum_j\beta_j|q_j-u_j|^2\le2(1-s/\tau)$. Since $|v|\le a|A^{-1}v|$, the last inequality
+in~\eqref{eq:tracebound} follows.
+\end{proof}
+
+So $\tau$ is the largest inradius of a simplex in $D$, the value $(1/a_1+\dots+1/a_n)^{-1}$ for an ellipsoid with
+semi-axes $a_1,\dots,a_n$ found in~\cite{Inradius}. Every simplex of largest inradius has its incenter at the
+center of $D$, and a simplex whose inradius is close to $\tau$ has its incenter close to the center.
+
+\subsection{Optimal frames}
+A simplex $S\subset D$ with inradius $\tau$ is called \emph{optimal}. Equality in~\eqref{eq:trace} forces
+$q_j=u_j$, that is $p_j=Au_j$ for every $j$, and then $v=A\sum_j\beta_ju_j=0$. The next lemma describes optimal
+simplices by their normals.
+
+\begin{definition}\label{def:frame}
+An \emph{optimal frame} is a family of unit vectors $u_0,\dots,u_n$ and weights $\beta_0,\dots,\beta_n>0$ with
+\begin{equation}\label{eq:frame}
+\sum_{j}\beta_j=1,\qquad\sum_j\beta_ju_j=0,\qquad\sum_j\beta_ju_ju_j^{T}=\tau A^{-1}.
+\end{equation}
+\end{definition}
+
+\begin{lemma}\label{lem:frames}
+If $S\subset D$ is an optimal simplex, its inward unit normals and incenter weights form an optimal frame, its
+vertices are $p_j=Au_j$ and its incenter is $0$. Conversely, if $(u_j,\beta_j)$ is an optimal frame, then
+\begin{equation}\label{eq:Gram}
+u_i\cdot Au_j=-\tau\qquad(i\ne j),
+\end{equation}
+and the points $p_j=Au_j$ are the vertices of an optimal simplex $\{y:\ u_j\cdot y\ge-\tau\ \text{for all }j\}$
+whose inward unit normals are the $u_j$ and whose incenter weights are the $\beta_j$.
+\end{lemma}
+
+\begin{proof}
+For an optimal simplex we saw that $p_j=Au_j$ and $v=0$. The first two identities in~\eqref{eq:frame} are in
+Lemma~\ref{lem:simplexid}, and the last one is $A\sum_j\beta_ju_ju_j^T=\sum_j\beta_jp_ju_j^T=\tau I$.
+
+Conversely, let $(u_j,\beta_j)$ be an optimal frame. The matrix $\sum_j\beta_ju_ju_j^T=\tau A^{-1}$ is invertible,
+so the $u_j$ span $\R^n$, and the linear relations $\sum_jc_ju_j=0$ form a one-dimensional space, spanned by
+$(\beta_j)$. Fix $i$ and apply $\sum_j\beta_ju_ju_j^T=\tau A^{-1}$ to $Au_i$:
+\[
+\sum_j\beta_j\,(u_j\cdot Au_i)\,u_j-\tau u_i=0 .
+\]
+This is a linear relation among the $u_j$, so there is $\lambda$ with $\beta_j\,u_j\cdot Au_i=\lambda\beta_j$ for
+$j\ne i$ and $\beta_i\,u_i\cdot Au_i-\tau=\lambda\beta_i$. Summing $\beta_j\,u_j\cdot Au_i$ over all $j$ gives
+$u_i\cdot A\sum_j\beta_ju_j=0$, so $\lambda(1-\beta_i)+\lambda\beta_i+\tau=0$, that is $\lambda=-\tau$. This
+proves~\eqref{eq:Gram}, and also $u_i\cdot Au_i=\tau(1-\beta_i)/\beta_i>-\tau$.
+
+Put $P=\{y:\ u_j\cdot y\ge-\tau\text{ for all }j\}$. Because the $u_j$ span $\R^n$ and satisfy the positive
+relation $\sum_j\beta_ju_j=0$, the set $P$ is bounded, and it is a simplex: by~\eqref{eq:Gram} the point
+$p_j=Au_j$ lies on the $n$ hyperplanes $u_i\cdot y=-\tau$, $i\ne j$, and strictly inside the remaining
+half-space. The ball $\tau B$ lies in $P$ and touches each of its facets, so it is the inscribed ball of $P$, and
+$P$ has inradius $\tau$ and incenter $0$. Finally $|A^{-1}p_j|=|u_j|=1$, so $p_j\in\partial D$ and $P\subset D$ by
+convexity. The incenter weights of $P$ are its barycentric coordinates at $0$, and these are the $\beta_j$ because
+$\sum_j\beta_jp_j=A\sum_j\beta_ju_j=0$.
+\end{proof}
+
+That an optimal simplex has its vertices on $\partial D$ and its incenter at $0$ is part of~\cite[Theorem~1.1]{Inradius},
+and the construction of optimal simplices in~\cite[Section~4.2]{Inradius} produces, up to sign, unit vectors with the
+relations~\eqref{eq:Gram}. Lemma~\ref{lem:frames} adds that every optimal simplex arises from an
+optimal frame in this way.
+
+For an optimal simplex the tangency weights~\eqref{eq:theta} satisfy, by~\eqref{eq:tangency} with $v=0$,
+$s=\tau$ and $p_j=Au_j$,
+\begin{equation}\label{eq:thetamean}
+\sum_{j\ne i}\theta_{ij}\,u_j=-\tau A^{-1}u_i .
+\end{equation}
+The outward unit normal of $\partial D$ at the vertex $p_j=Au_j$ is $t_j=A^{-1}u_j/h_j$ with $h_j=|A^{-1}u_j|$,
+by~\eqref{eq:outernormal}.
+
+\subsection{The axial frame}\label{sec:axial}
+Let $\hat e_1,\dots,\hat e_n$ be unit vectors in $e^\perp$ that are the vertices of a regular simplex centered at $0$, so
+that $\sum_j\hat e_j=0$ and $\hat e_j\cdot \hat e_l=-1/(n-1)$ for $j\ne l$. Put
+\begin{equation}\label{eq:axial}
+u_0=e,\qquad u_j=-h\,e+\sqrt{1-h^2}\,\hat e_j\quad(1\le j\le n),\qquad \beta_0=\frac h{1+h},\qquad
+\beta_j=\frac1{n(1+h)} .
+\end{equation}
+
+\begin{lemma}\label{lem:axial}
+The vectors and weights~\eqref{eq:axial} form an optimal frame, the \emph{axial frame}. Its optimal simplex has
+vertex $p_0=ae$ at the end of the long axis, and for $i,j\ge1$, $i\ne j$,
+\begin{gather}
+\theta_{i0}=h,\qquad \theta_{ij}=ah,\qquad \theta_{0j}=\frac1n, \label{eq:axialtheta}\\
+h_j^2=|A^{-1}u_j|^2=1-\mu h^2,\qquad e\cdot t_j=-\frac{h}{a\sqrt{1-\mu h^2}},\qquad
+\bigl|\Pi_{t_j^\perp}e\bigr|=\kappa, \label{eq:axialnormal}
+\end{gather}
+where
+\begin{equation}\label{eq:kappa}
+\kappa^2=\frac{1-h^2}{1-\mu h^2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The weights add up to $\frac h{1+h}+\frac{n}{n(1+h)}=1$, and $\sum_j\beta_ju_j=\frac h{1+h}e-\frac{nh}{n(1+h)}e
++\frac{\sqrt{1-h^2}}{n(1+h)}\sum_j\hat e_j=0$. We check~\eqref{eq:Gram}, which by the proof of
+Lemma~\ref{lem:frames} is what makes $\{y: u_j\cdot y\ge-\tau\}$ an optimal simplex with vertices $Au_j$. First,
+$u_0\cdot Au_j=a\,e\cdot u_j=-ah=-\tau$. Next, for $j\ne l$ in $\{1,\dots,n\}$,
+\[
+u_j\cdot Au_l=ah^2+(1-h^2)\,\hat e_j\cdot \hat e_l=ah^2-\frac{1-h^2}{n-1}.
+\]
+From $h(1+(n-1)a)=1$ we get $1-h=(n-1)ah$, hence
+\begin{equation}\label{eq:hkey}
+\frac{1-h^2}{n-1}=ah(1+h),
+\end{equation}
+and $u_j\cdot Au_l=ah^2-ah-ah^2=-\tau$. The vertex $p_0=Ae=ae$. The optimal simplex is now determined by its
+normals, and we check that the weights~\eqref{eq:axial} are its incenter weights: they are positive, add up to $1$
+and satisfy $\sum_j\beta_jAu_j=0$, so they are the barycentric coordinates of the incenter $0$. By
+Lemma~\ref{lem:frames} the last identity of~\eqref{eq:frame} then holds as well.
+
+For the tangency weights, $u_i\cdot u_0=-h$ for $i\ge1$, so $\theta_{i0}=\beta_0(1+h)=h$. For $i\ne j$ in
+$\{1,\dots,n\}$, $u_i\cdot u_j=h^2-\frac{1-h^2}{n-1}=h^2-ah(1+h)$ by~\eqref{eq:hkey}, so
+$1-u_i\cdot u_j=(1+h)(1-h+ah)$ and $\theta_{ij}=\frac{1-h+ah}{n}$; with $1-h=(n-1)ah$ this is $ah$. Similarly
+$\theta_{0j}=\beta_j(1+h)=1/n$. By~\eqref{eq:Ainvnorm}, $h_j^2=1-\mu h^2$, and $e\cdot A^{-1}u_j=-h/a$ gives the
+value of $e\cdot t_j$. Then
+\[
+\bigl|\Pi_{t_j^\perp}e\bigr|^2=1-(e\cdot t_j)^2=\frac{1-\mu h^2-h^2/a^2}{1-\mu h^2}=\frac{1-h^2}{1-\mu h^2},
+\]
+because $\mu h^2+h^2/a^2=h^2$.
+\end{proof}
+
+\begin{definition}\label{def:Lc}
+The \emph{critical center speed} of $D$ is $L_c=1/\kappa$. Explicitly,
+\begin{equation}\label{eq:Lc}
+L_c^2=\frac{1-\mu h^2}{1-h^2}=1+\frac{h^2}{a^2(1-h^2)}=1+\frac{1}{a^2\bigl((1+(n-1)a)^2-1\bigr)} .
+\end{equation}
+\end{definition}
+
+For $a=1$, $L_c=n/\sqrt{n^2-1}$, the threshold for the ball in~\cite{BallRates}. As $a$ increases, $L_c$ decreases
+strictly, and $L_c\to1$ as $a\to\infty$. For $n=3$ and semi-axes $2,1,1$ we get $h=1/5$, $\tau=2/5$ and
+$L_c=\sqrt{97/96}\approx1.0052$.
+
+\subsection{How fast a facet can move}
+We now come to the property of $\kappa$ that makes $L_c$ the critical speed. Let $S$ be an optimal simplex and
+let its vertices move along smooth paths $p_k(\sigma)$, $\sigma$ near $0$, with $p_k(0)=p_k$. The simplex stays
+nondegenerate for small $|\sigma|$, and its incenter $v(\sigma)$, inradius $s(\sigma)$ and normals $u_i(\sigma)$
+are smooth. A dot denotes the derivative at $\sigma=0$.
+
+\begin{lemma}[derivative of the incenter]\label{lem:incenterderiv}
+Let $S$ be any $n$-simplex with smoothly moving vertices. Then for every $i$
+\begin{equation}\label{eq:incenterderiv}
+u_i\cdot\dot v-\dot s=\sum_{k\ne i}\theta_{ik}\,u_i\cdot\dot p_k ,
+\end{equation}
+and these $n+1$ equations determine $(\dot v,\dot s)$ uniquely.
+\end{lemma}
+
+\begin{proof}
+The facet $G_i$ lies in the hyperplane $\{y:\ u_i\cdot y=c_i\}$ with $c_i=u_i\cdot v-s$. Differentiating
+$u_i\cdot p_k=c_i$ for $k\ne i$ gives $\dot u_i\cdot p_k+u_i\cdot\dot p_k=\dot c_i$. Multiply by $\theta_{ik}$
+and sum over $k\ne i$. By~\eqref{eq:tangency}, $\sum_{k\ne i}\theta_{ik}p_k=v-su_i$, and $\dot u_i\cdot u_i=0$
+since $|u_i|=1$, so the sum is $\dot u_i\cdot v+\sum_{k\ne i}\theta_{ik}u_i\cdot\dot p_k=\dot c_i=\dot
+u_i\cdot v+u_i\cdot\dot v-\dot s$. This is~\eqref{eq:incenterderiv}. If $(x,\sigma)$ satisfies $u_i\cdot
+x-\sigma=0$ for all $i$, then multiplying by $\beta_i$ and summing gives $\sigma=0$ by Lemma~\ref{lem:simplexid},
+and then $x=0$ because the $u_i$ span $\R^n$. So the linear system is uniquely solvable.
+\end{proof}
+
+At an optimal simplex the vertices lie on $\partial D$, and a motion that keeps them in $D$ to first order has
+velocities with $t_k\cdot\dot p_k\le0$. The next proposition says that moving any facet of an optimal simplex at unit
+rate, with the vertices kept on $\partial D$, needs a vertex speed at least $L_c$, and that the axial frame
+achieves this.
+
+\begin{proposition}[the speed bound]\label{prop:speedbound}
+Let $(u_j,\beta_j)$ be an optimal frame, with tangency weights $\theta_{ij}$ and outer normals $t_j$. Fix $i$, put
+$z=(e\cdot u_i)^2$, $h_j=|A^{-1}u_j|$, and for a real number $\lambda$ with $0\le\lambda\le\tau$ (a scalar, not a barycentric coordinate) put
+$f_j(\lambda)=|u_i+\lambda h_jt_j|$. Then
+\begin{equation}\label{eq:fsquare}
+\sum_{j\ne i}\theta_{ij}f_j(\lambda)^2\le\Phi(\lambda,z):=1-2\lambda\tau(1-\mu z)+\lambda^2\Bigl(1-\frac{\mu\tau^2z}{a^2}\Bigr).
+\end{equation}
+The function $\Phi(\lambda,\cdot)$ is nondecreasing on $[0,1]$. With
+\begin{equation}\label{eq:lambdastar}
+\lambda_*=\frac{\tau}{a^2(1-\mu h^2)}
+\end{equation}
+we have $\lambda_*\le\tau$ and $\Phi(\lambda_*,1)=\kappa^2$. Consequently
+\begin{equation}\label{eq:speedbound}
+\sum_{j\ne i}\theta_{ij}\bigl|\Pi_{t_j^\perp}u_i\bigr|\le\sum_{j\ne i}\theta_{ij}f_j(\lambda_*)\le\kappa ,
+\end{equation}
+with equality throughout for the axial frame and $i=0$.
+\end{proposition}
+
+\begin{proof}
+Since $h_jt_j=A^{-1}u_j$, we have $f_j(\lambda)^2=1+2\lambda\,u_i\cdot A^{-1}u_j+\lambda^2|A^{-1}u_j|^2$. By
+\eqref{eq:thetamean} and~\eqref{eq:Ainvnorm},
+\[
+\sum_{j\ne i}\theta_{ij}\,u_i\cdot A^{-1}u_j=-\tau|A^{-1}u_i|^2=-\tau(1-\mu z).
+\]
+By~\eqref{eq:Ainvnorm} again, Jensen's inequality and~\eqref{eq:thetamean},
+\[
+\sum_{j\ne i}\theta_{ij}|A^{-1}u_j|^2=1-\mu\sum_{j\ne i}\theta_{ij}(e\cdot u_j)^2\le1-\mu\Bigl(\sum_{j\ne
+i}\theta_{ij}\,e\cdot u_j\Bigr)^2=1-\mu\tau^2\frac{(e\cdot u_i)^2}{a^2},
+\]
+since $e\cdot A^{-1}u_i=(e\cdot u_i)/a$. This proves~\eqref{eq:fsquare}. The derivative of $\Phi$ in $z$ is
+$\mu\lambda\tau(2-\lambda\tau/a^2)\ge0$ because $\lambda\tau\le\tau^2<1\le a^2$.
+
+At $z=1$, $\Phi(\lambda,1)=1-2\lambda\tau/a^2+\lambda^2(1-\mu h^2)$, using $\tau/a=h$. This quadratic is smallest
+at $\lambda=\lambda_*$, where it equals $1-\tau^2/(a^4(1-\mu h^2))=1-h^2/(a^2(1-\mu h^2))=\kappa^2$, as in the
+proof of Lemma~\ref{lem:axial}. The inequality $\lambda_*\le\tau$ is $a^2(1-\mu h^2)\ge1$, that is
+$(a^2-1)(1-h^2)\ge0$. Hence $\sum_{j\ne i}\theta_{ij}f_j(\lambda_*)^2\le\kappa^2$, and the second inequality
+in~\eqref{eq:speedbound} follows by the Cauchy--Schwarz inequality. The first holds term by term, since
+$|\Pi_{t^\perp}u|=\min_{l\in\R}|u+lt|$ for a unit vector $t$.
+
+For the axial frame and $i=0$, $u_0=e$ and $|\Pi_{t_j^\perp}e|=\kappa$ for every $j\ge1$ by
+Lemma~\ref{lem:axial}, so the left side of~\eqref{eq:speedbound} equals $\kappa$.
+\end{proof}
+
+\begin{corollary}\label{cor:facetrate}
+Let $S$ be an optimal simplex and let its vertices move with velocities $\dot p_k$ tangent to $\partial D$, that is
+$t_k\cdot\dot p_k=0$, and with $|\dot p_k|\le L$. Then for every $i$
+\[
+\Bigl|\sum_{k\ne i}\theta_{ik}\,u_i\cdot\dot p_k\Bigr|\le\kappa L=\frac L{L_c}.
+\]
+\end{corollary}
+
+\begin{proof}
+If $t_k\cdot\dot p_k=0$, then $u_i\cdot\dot p_k=\Pi_{t_k^\perp}u_i\cdot\dot p_k$, which is at most
+$L|\Pi_{t_k^\perp}u_i|$ in absolute value. Now apply~\eqref{eq:speedbound}.
+\end{proof}
+
+By Lemma~\ref{lem:incenterderiv} the sum in Corollary~\ref{cor:facetrate} is the rate $u_i\cdot\dot v-\dot s$
+at which the facet $G_i$ moves relative to the incenter. So a motion of the vertices at speed less than $L_c$
+cannot carry a facet of an optimal simplex at unit rate. The axial frame shows that the speed $L_c$ suffices.
+
+\begin{lemma}[two motions of optimal simplices]\label{lem:motions}
+Let $(u_j,\beta_j)$ be an optimal frame and $p_j=Au_j$.
+\begin{enumerate}
+\item For $\xi\in\R^n$, the velocities $\dot p_k=A(I-u_ku_k^T)\xi$ are tangent to $\partial D$ at $p_k$ and give
+$\dot v=(A-\tau^2A^{-1})\xi$ and $\dot s=0$. The matrix $A-\tau^2A^{-1}$ is invertible.
+\item For the axial frame, the velocities $\dot p_0=0$ and $\dot p_k=\kappa^{-2}\Pi_{t_k^\perp}e$ for $k\ge1$ are
+tangent to $\partial D$, have speed $|\dot p_k|=L_c$ for $k\ge1$, and give $\dot v=e$ and $\dot s=0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $t_k$ is a multiple of $A^{-1}u_k$, $t_k\cdot\dot p_k$ is a multiple of $u_k^TA^{-1}A(I-u_ku_k^T)\xi=0$.
+For $k\ne i$, $u_i\cdot A(I-u_ku_k^T)\xi=Au_i\cdot\xi-(u_i\cdot Au_k)(u_k\cdot\xi)=Au_i\cdot\xi+\tau\,u_k\cdot\xi$ by
+\eqref{eq:Gram}. Summing with the weights $\theta_{ik}$ and using~\eqref{eq:thetamean},
+\[
+\sum_{k\ne i}\theta_{ik}\,u_i\cdot\dot p_k=Au_i\cdot\xi-\tau^2A^{-1}u_i\cdot\xi=u_i\cdot(A-\tau^2A^{-1})\xi .
+\]
+So $\dot v=(A-\tau^2A^{-1})\xi$, $\dot s=0$ solves~\eqref{eq:incenterderiv}, and by uniqueness it is the
+solution. The eigenvalues of $A-\tau^2A^{-1}$ are $a-\tau^2/a$ and $1-\tau^2$, both positive since $\tau<1\le a$.
+
+(2) The velocities are tangent by construction, and $|\dot p_k|=\kappa^{-2}|\Pi_{t_k^\perp}e|=\kappa^{-1}$ by
+Lemma~\ref{lem:axial}. We check that $\dot v=e$, $\dot s=0$ satisfies~\eqref{eq:incenterderiv}. For $i=0$, the
+right side is $\sum_{k\ge1}\theta_{0k}\,\kappa^{-2}\,e\cdot\Pi_{t_k^\perp}e=\kappa^{-2}\kappa^2=1=u_0\cdot e$. Now
+let $i\ge1$; the left side is $u_i\cdot e=-h$. For $k\ge1$, $k\ne i$,
+\[
+u_i\cdot\Pi_{t_k^\perp}e=u_i\cdot e-(e\cdot t_k)(u_i\cdot t_k)
+=-h+\frac{h}{a}\,\frac{u_i\cdot A^{-1}u_k}{1-\mu h^2}
+\]
+by~\eqref{eq:axialnormal}. Here $u_i\cdot A^{-1}u_k=h^2/a+(1-h^2)\hat e_i\cdot \hat e_k=h^2/a-ah(1+h)$ by~\eqref{eq:hkey}.
+Hence, writing $N=1-\mu h^2=1-h^2+h^2/a^2$,
+\[
+u_i\cdot\Pi_{t_k^\perp}e=\frac{-hN+h^3/a^2-h^2-h^3}{N}=-\frac{h(1+h)}{N},
+\qquad \kappa^{-2}\,u_i\cdot\Pi_{t_k^\perp}e=-\frac{h(1+h)}{1-h^2}=-\frac h{1-h}.
+\]
+The vertex $p_0$ does not move, and by~\eqref{eq:axialtheta} the remaining $n-1$ weights $\theta_{ik}$ add up to
+$1-h$. So the right side of~\eqref{eq:incenterderiv} is $(1-h)\cdot(-h/(1-h))=-h$, as required.
+\end{proof}
+
+The first motion moves the incenter in every direction while keeping the inradius stationary; it is used to
+place the incenter of a near-optimal simplex at a prescribed point. In the second motion the simplex slides
+along the long axis: the vertex $ae$ stays, the other $n$ vertices move along $\partial D$ at speed exactly $L_c$,
+and the incenter moves along $e$ at unit speed. By Proposition~\ref{prop:speedbound} no frame and no facet allow a
+slower slide, which is the reason the regimes of Section~\ref{sec:intro} change at $L_c$.
+
+\section{The contact simplex near the center}\label{sec:contact}
+
+This section is the spheroid counterpart of~\cite[Section~4]{BallRates}. Its results say that when the contact
+radius of a map is close to $\tau$, the contact simplex is close to an optimal simplex, and every negative normal
+at a point near the center is close to one of its facet normals; along a short path of points that are not fixed,
+it stays close to the same one. For the ball these facts were proved with explicit constants. Here the optimal
+simplices form a larger family (Lemma~\ref{lem:axial} and the first motion of Lemma~\ref{lem:motions}), and we
+argue by compactness, so the constants are not explicit. The constants depend only on $n$, $a$, $L$ and the stated
+accuracy.
+
+\subsection{Simplices close to optimal}
+Two facts about optimal frames are used repeatedly. Let $(u_j,\beta_j)$ be an optimal frame. By the proof of
+Lemma~\ref{lem:frames}, $u_i\cdot Au_i=\tau(1-\beta_i)/\beta_i$, and $u_i\cdot Au_i\le|Au_i|\le a$, so
+\begin{equation}\label{eq:betalow}
+\beta_i\ge\frac{\tau}{a+\tau}\qquad(i=0,\dots,n).
+\end{equation}
+For $i\ne j$, \eqref{eq:Gram} gives $(u_i-u_j)\cdot Au_i=\tau(1-\beta_i)/\beta_i+\tau=\tau/\beta_i>\tau$, and
+$|Au_i|\le a$, so
+\begin{equation}\label{eq:framesep}
+|u_i-u_j|>\frac\tau a\qquad(i\ne j).
+\end{equation}
+
+\begin{lemma}[near-optimal simplices]\label{lem:near}
+Let $S_m\subset D$ be $n$-simplices whose inradii $s_m$ tend to $\tau$. Write $v_m$ for the incenter of $S_m$, and
+$u^m_j$, $\beta^m_j$, $p^m_j$ for its inward unit normals, incenter weights and vertices, numbered as in
+Section~\ref{sec:simplexfacts}. Then $v_m\to0$, and a subsequence satisfies $u^m_j\to\bar u_j$,
+$\beta^m_j\to\bar\beta_j$ and $p^m_j\to A\bar u_j$ for every $j$, where $(\bar u_j,\bar\beta_j)$ is an optimal
+frame. Consequently, for every $\epsilon>0$ there is $\delta>0$, depending only on $n$, $a$ and $\epsilon$, such
+that every $n$-simplex $S\subset D$ with inradius $s\ge\tau-\delta$ has incenter $v$ with $|v|\le\epsilon$ and has an
+optimal frame $(\bar u_j,\bar\beta_j)$ with $|u_j-\bar u_j|\le\epsilon$, $|\beta_j-\bar\beta_j|\le\epsilon$ and
+$|p_j-A\bar u_j|\le\epsilon$ for every $j$.
+\end{lemma}
+
+\begin{proof}
+The altitude of $S_m$ from $p^m_j$ is $1/|\nabla\lambda_j|$ and is at most the diameter $2a$ of $D$, so
+$\beta^m_j=s_m|\nabla\lambda_j|\ge s_m/(2a)$. By Lemma~\ref{lem:trace}, applied to $S_m$,
+\[
+|A^{-1}v_m|^2\le2\Bigl(1-\frac{s_m}\tau\Bigr),\qquad
+|A^{-1}p^m_j-u^m_j|^2\le\frac{2a}{s_m}\cdot2\Bigl(1-\frac{s_m}\tau\Bigr),
+\]
+and both right sides tend to $0$. Hence $v_m\to0$. All the quantities are bounded, so a subsequence has limits
+$u^m_j\to\bar u_j$ and $\beta^m_j\to\bar\beta_j\ge\tau/(2a)$, and then $p^m_j\to A\bar u_j$. The identities of
+Lemma~\ref{lem:simplexid} pass to the limit: $\sum_j\bar\beta_j=1$, $\sum_j\bar\beta_j\bar u_j=0$ and
+$\sum_j\bar\beta_jA\bar u_j\bar u_j^T=\tau I$. The last one is $\sum_j\bar\beta_j\bar u_j\bar u_j^T=\tau A^{-1}$, so
+$(\bar u_j,\bar\beta_j)$ is an optimal frame.
+
+If the last statement failed for some $\epsilon>0$, there would be simplices $S_m\subset D$ with $s_m\to\tau$, none
+of which has such a frame or has $|v_m|\le\epsilon$. The first part, applied to them, gives a subsequence and an
+optimal frame that, for large $m$, is within $\epsilon$ of the normals, the weights and the vertices of $S_m$, and
+$|v_m|\le\epsilon$ for large $m$. This is a contradiction.
+\end{proof}
+
+\subsection{Rigidity}
+For the ball, the rigidity of the regular simplex follows from a short computation with the weights
+\cite[Lemma~4.4]{BallRates}. In the spheroid the optimal simplices are not all congruent, and we use instead the
+witness argument of Lemma~\ref{lem:witness} together with the strict convexity of $D$: every point of $\partial D$
+is an extreme point of $D$, that is, it is not a convex combination of other points of $D$.
+
+\begin{lemma}[rigidity]\label{lem:rigid}
+Let $z_0,\dots,z_n$ be unit vectors with $\sum_k\beta_kz_k=0$ for some numbers $\beta_k>0$. Suppose that for
+each $i$ there is a point $c_i\in D$ with $z_k\cdot c_i\le-\tau$ for all $k\ne i$. Then the $z_k$ are the inward
+unit normals of the optimal simplex $P=\{y:\ z_k\cdot y\ge-\tau,\ k=0,\dots,n\}$, and $c_i=Az_i$ for every $i$.
+\end{lemma}
+
+\begin{proof}
+First, the $z_k$ span $\R^n$. Otherwise they lie in a subspace $V$ of dimension $m\le n-1$. As $0$ is a convex
+combination of the $z_k$, Carath\'eodory's theorem in $V$ writes $0=\sum_{k\in J}\alpha_kz_k$ with $\alpha_k\ge0$,
+$\sum_{k\in J}\alpha_k=1$ and $|J|\le m+1\le n$. Choose $i\notin J$. Then
+$0=\sum_{k\in J}\alpha_k\,z_k\cdot c_i\le-\tau$, which is absurd.
+
+So the linear relations among the $z_k$ form a one-dimensional space spanned by $(\beta_k)$, whose entries are all
+nonzero, and any $n$ of the $z_k$ are linearly independent. For each $i$ the $n$ hyperplanes $z_k\cdot y=-\tau$,
+$k\ne i$, therefore meet in a single point $x_i$, and
+$\beta_i\,z_i\cdot x_i=-\sum_{k\ne i}\beta_k\,z_k\cdot x_i=\tau\sum_{k\ne i}\beta_k>0$, so $x_i$ lies strictly
+inside the half-space $z_i\cdot y\ge-\tau$. The set $P$ contains no ray: if $y\ne0$, then
+$\sum_k\beta_k\,z_k\cdot y=0$ and not all $z_k\cdot y$ vanish, so $z_k\cdot y<0$ for some $k$. Hence $P$ is the
+$n$-simplex with vertices $x_0,\dots,x_n$, and $x_i$ is the vertex opposite the facet with normal $z_i$. The ball
+$\tau B$ lies in $P$ and touches each facet, so $P$ has incenter $0$ and inradius $\tau$.
+
+Lemma~\ref{lem:witness}, with $v=0$, $s=\tau$ and the points $c_i$, gives $P\subset D$. So $P$ is optimal, and by
+Lemma~\ref{lem:frames} its vertex opposite the facet with normal $z_i$ is $x_i=Az_i$, a point of $\partial D$. By
+Lemma~\ref{lem:witness} again, $x_i$ is a convex combination of points $c_l\in D$ in which $c_i$ has positive weight.
+As $x_i$ is an extreme point of $D$, every point with positive weight equals $x_i$; in particular $c_i=Az_i$.
+\end{proof}
+
+\subsection{Negative normals near the center}
+Now let $F\in\cF(D,r,L)$, with anchor $v$ and contact radius $s$ (Proposition~\ref{prop:anchor}). When $s>0$ we write
+$u_0,\dots,u_n$ for the facet normals of the contact simplex and $X_0,\dots,X_n\in\mathcal A(v)$ for the sets they
+face, as in Lemma~\ref{lem:contact}.
+
+\begin{lemma}[caps]\label{lem:caps}
+For every $\epsilon>0$ there is $\delta>0$, depending only on $n$, $a$, $L$ and $\epsilon$, with the following
+property. Let $F\in\cF(D,r,L)$ with $|\eta|\le\delta$, and suppose its contact radius satisfies $s\ge\tau-\delta$. If
+$y\in K$, $|y|\le\delta$, is not a fixed point and $w$ is a negative normal at $y$, then $|w-u_k|<\epsilon$ for some
+$k$.
+\end{lemma}
+
+\begin{proof}
+For $\delta<\tau$ the contact radius is positive and Lemma~\ref{lem:contact} applies. Suppose the lemma fails for
+some $\epsilon>0$. Then there are maps $F_m\in\cF(D,r_m,L)$ with $r_m\to\tau$, contact radii $s_m\to\tau$, anchors
+$v_m$, facet normals $u^m_k$ and faced sets $X^m_k$, points $y_m\to0$ that are not fixed, and negative normals $w_m$
+at $y_m$ with $|w_m-u^m_k|\ge\epsilon$ for all $k$. The contact simplices lie in $D$ (Lemma~\ref{lem:contact}(3)),
+so by Lemma~\ref{lem:near}, after passing to a subsequence, $v_m\to0$ and $u^m_k\to \bar u_k$ for an optimal frame
+$(\bar u_k,\bar\beta_k)$; we may also assume $w_m\to w$, a unit vector with $|w-\bar u_k|\ge\epsilon$ for all $k$.
+
+Let $J\subset\{0,\dots,n\}$ have at most $n-1$ elements. By the second fact after Proposition~\ref{prop:anchor},
+there is a point $c_m\in D$ with $u^m_k\cdot(c_m-v_m)\le-s_m$ for $k\in J$ and a good center $b\in E(y_m)$ with
+$|c_m-b|\le L|v_m-y_m|$. By~\eqref{eq:negnormal},
+$w_m\cdot c_m<w_m\cdot y_m-r_m+L|v_m-y_m|$. Passing to a limit point $c\in D$ of $(c_m)$,
+\begin{equation}\label{eq:groups}
+\bar u_k\cdot c\le-\tau\quad(k\in J),\qquad w\cdot c\le-\tau.
+\end{equation}
+
+The $\bar u_k$ span $\R^n$ and satisfy the positive relation $\sum_k\bar\beta_k\bar u_k=0$, so they positively span $\R^n$,
+and by Carath\'eodory's theorem for cones $-w=\sum_{k\in J}\alpha_k\bar u_k$ with $\alpha_k>0$ and $|J|\le n$. If
+$|J|\le n-1$, the point $c$ of~\eqref{eq:groups} gives $0=w\cdot c+\sum_{k\in J}\alpha_k\,\bar u_k\cdot c\le
+-\tau(1+\sum_k\alpha_k)<0$, which is absurd. So $J=\{0,\dots,n\}\setminus\{i\}$ for some $i$, and the $n+1$ unit
+vectors $w$ and $\bar u_k$, $k\ne i$, satisfy a relation with positive coefficients. We apply Lemma~\ref{lem:rigid} to
+them, with $w$ in the place of the $i$-th vector. The witness for the place of $w$ is $c=A\bar u_i$, which satisfies
+$\bar u_k\cdot A\bar u_i=-\tau$ for $k\ne i$ by~\eqref{eq:Gram}. The witness for the place of $\bar u_j$, $j\ne i$, is the point
+$c$ of~\eqref{eq:groups} for the set $J=\{0,\dots,n\}\setminus\{i,j\}$. Lemma~\ref{lem:rigid} says that the witness
+for the place of $w$ equals $Aw$. So $Aw=A\bar u_i$, hence $w=\bar u_i$, contradicting $|w-\bar u_i|\ge\epsilon$.
+\end{proof}
+
+The second lemma says that the negative normal does not jump between nearby points.
+
+\begin{lemma}[nearby points]\label{lem:consecutive}
+For every $\epsilon>0$ there are $\delta,d_0>0$, depending only on $n$, $a$, $L$ and $\epsilon$, with the
+following property. Let $F\in\cF_H(D,r,L)$ with $|\eta|\le\delta$ and contact radius $s\ge\tau-\delta$. Let
+$y,z\in K$ with $|y|,|z|\le\delta$ and $|y-z|\le d_0/(1+H)$ be points that are not fixed, with negative normals
+$w_y$ and $w_z$. Then $|w_y-w_z|<\epsilon$.
+\end{lemma}
+
+\begin{proof}
+The contact simplex lies in $D$ and has inradius $s\ge\tau-\delta$, so Lemma~\ref{lem:trace} gives
+$|v|\le a|A^{-1}v|\le a\sqrt{2\delta/\tau}$; put $\delta'=a\sqrt{2\delta/\tau}+\delta$, so that $|v-y|,|v-z|\le\delta'$. By~\eqref{eq:goodnear} there is $b\in E(y)$ with
+$|b-v|\le s+L|v-y|\le\tau+L\delta'$. By~\eqref{eq:negnormal} and~\eqref{eq:negnormal2} with the good center $b$,
+\[
+w_y\cdot(v-b)>r-|v-y|\ge\tau-\delta-\delta',\qquad w_z\cdot(v-b)>r-|v-z|-H|z-y|\ge\tau-\delta-\delta'-d_0.
+\]
+Both right sides are positive for small $\delta$ and $d_0$, so $v\ne b$; let $e'=(v-b)/|v-b|$. Then $w_y\cdot e'$ and
+$w_z\cdot e'$ both exceed $(\tau-\delta-\delta'-d_0)/(\tau+L\delta')$, which is larger than $1-\epsilon^2/8$ when
+$\delta$ and $d_0$ are small. For a unit vector $w$, $|w-e'|^2=2-2w\cdot e'$, so $|w_y-e'|,|w_z-e'|<\epsilon/2$.
+\end{proof}
+
+\begin{corollary}[one cap along a path]\label{cor:onecap}
+For every $\epsilon\in(0,\tau/(4a)]$ there are $\delta,d_0>0$, depending only on $n$, $a$, $L$ and $\epsilon$, with
+the following property. Let $F\in\cF_H(D,r,L)$ with $|\eta|\le\delta$ and contact radius $s\ge\tau-\delta$, and let
+$y^0,y^1,\dots,y^m$ be points of $K$, none fixed, with $|y^b|\le\delta$ and $|y^b-y^{b-1}|\le d_0/(1+H)$. Then there
+is an index $i$ with $|w-u_i|<\epsilon$ for every negative normal $w$ at every point $y^b$, $b=0,\dots,m$.
+\end{corollary}
+
+\begin{proof}
+Take $\delta$ and $d_0$ as in Lemmas~\ref{lem:caps} and~\ref{lem:consecutive} with this $\epsilon$, and also so small
+that Lemma~\ref{lem:near} gives an optimal frame $(\bar u_k)$ with $|u_k-\bar u_k|\le\tau/(8a)$. Then
+$|u_k-u_j|>\tau/a-\tau/(4a)=3\tau/(4a)$ for $k\ne j$, by~\eqref{eq:framesep}. Let $w$ and $w'$ be negative normals at
+$y^b$ and $y^{b'}$ with $|b-b'|\le1$. By Lemma~\ref{lem:caps}, $|w-u_k|<\epsilon$ and $|w'-u_j|<\epsilon$ for some
+$k$ and $j$, and by Lemma~\ref{lem:consecutive} (with $y=z$ when $b=b'$), $|w-w'|<\epsilon$. If $k\ne j$, then
+$|u_k-u_j|<3\epsilon\le3\tau/(4a)$, which is impossible. So all the negative normals at all the points $y^b$ are
+within $\epsilon$ of the same $u_i$.
+\end{proof}
+
+\section{The support inequality}\label{sec:support}
+
+Let $y$ be a point that is not fixed, $w$ a negative normal at $y$, and $v$ the anchor. This section gives a lower
+bound for $w\cdot(y-v)$ when $y$ is close to $v$, the contact radius is close to $\tau$, and $w$ is close to the
+facet normal $u_i$ of the contact simplex. Compared with the Cauchy--Schwarz bound $w\cdot(y-v)\ge-|y-v|$, which is nearly attained when $y$ lies in the
+direction $-u_i$ from $v$ and $w$ is close to $u_i$, it shows
+that $y$ cannot lie in the direction $-u_i$ from $v$ unless the facet normal $u_i$ points almost along the long axis;
+Section~\ref{sec:mesh} turns this into a search. The bound has two gain terms, one quadratic in the angle between
+$u_i$ and the axis and one quadratic in $|y-v|$. The first comes from the strict monotonicity of the bound in
+Proposition~\ref{prop:speedbound}, the second from the curvature of $\partial D$.
+
+\subsection{Standing assumptions}
+Throughout this section $a>1$, so $\mu>0$ and, by the proof of Proposition~\ref{prop:speedbound},
+\begin{equation}\label{eq:taulambda}
+\tau-\lambda_*=\frac{\tau\bigl(a^2(1-\mu h^2)-1\bigr)}{a^2(1-\mu h^2)}=\frac{\tau(a^2-1)(1-h^2)}{a^2(1-\mu h^2)}>0 .
+\end{equation}
+The center speed satisfies $L_c/2\le L\le2L_c$. We fix a constant $C_1\ge1$ and consider maps $F\in\cF(D,r,L)$
+whose anchor $v$ and contact radius $s$ satisfy, for some $R\in(0,1]$,
+\begin{equation}\label{eq:standing}
+\tau-s\le C_1R^2,\qquad \zeta\le C_1R^2 .
+\end{equation}
+We write $S$ for the contact simplex, $p_j$, $u_j$, $\beta_j$ for its vertices, facet normals and incenter weights,
+$\theta_{ij}$ for its tangency weights~\eqref{eq:theta}, and $q_j=A^{-1}p_j$. In this section $c$ and $C$ denote
+positive constants that depend only on $n$, $a$ and $C_1$, with $c$ small and $C$ large; their values may change
+from one occurrence to the next. Numbered constants $c_1,c_2,\dots$ keep their values. Two of these constants are
+multiples of $\mu$ and of $\tau-\lambda_*$, which vanish at $a=1$, so the constants are not uniform as $a\downarrow1$.
+
+\subsection{Rates from the trace identity}
+
+\begin{lemma}[rates]\label{lem:rates}
+There is $R_0\in(0,1]$, depending only on $n$, $a$ and $C_1$, such that under~\eqref{eq:standing} with $R\le R_0$
+the following hold for all $j\ne k$:
+\begin{equation}\label{eq:rates}
+\beta_j\ge\frac{\tau}{2(a+\tau)},\qquad 1-|q_j|^2\le CR^2,\qquad |q_j-u_j|\le CR,\qquad |v|\le CR,\qquad
+|u_j-u_k|\ge\frac{\tau}{2a}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $\epsilon=\min\{\tau/(2(a+\tau)),\tau/(4a)\}$ and let $\delta$ be the number given by Lemma~\ref{lem:near} for
+this $\epsilon$. Choose $R_0$ with $C_1R_0^2\le\delta$. Then $s\ge\tau-\delta$, and Lemma~\ref{lem:near} gives an
+optimal frame $(\bar u_j,\bar\beta_j)$ with $|\beta_j-\bar\beta_j|\le\epsilon$ and $|u_j-\bar u_j|\le\epsilon$.
+By~\eqref{eq:betalow}, $\beta_j\ge\tau/(a+\tau)-\epsilon\ge\tau/(2(a+\tau))$, and by~\eqref{eq:framesep},
+$|u_j-u_k|\ge|\bar u_j-\bar u_k|-2\epsilon>\tau/a-\tau/(2a)$. Every term on the left of~\eqref{eq:trace} is
+nonnegative, so each single term satisfies
+\[
+\beta_j\bigl(1-|q_j|^2+|q_j-u_j|^2\bigr)\le2\Bigl(1-\frac s\tau\Bigr)\le\frac{2C_1R^2}{\tau},
+\]
+and the lower bound for $\beta_j$ gives the second and third estimates. The fourth follows
+from~\eqref{eq:tracebound}: $|v|^2\le2a^2(\tau-s)/\tau\le2a^2C_1R^2/\tau$.
+\end{proof}
+
+From now on we assume $R\le R_0$, and we decrease $R_0$ when needed, always depending only on $n$, $a$ and $C_1$. In
+particular we take $R_0$ so small that $|q_j|\ge1/2$ and $s\ge\tau/2$.
+
+\subsection{Normals of the level sets at the vertices}
+For the contact simplex put
+\[
+h_j=|A^{-1}q_j|,\qquad t_j=\frac{A^{-1}q_j}{h_j}.
+\]
+The vector $t_j$ is the outward unit normal at $p_j$ of the level set $\{y:|A^{-1}y|=|q_j|\}$, which is
+$\partial D$ scaled by $|q_j|$. For an optimal simplex $q_j=u_j$, and $h_j$ and $t_j$ are the numbers and normals
+of Section~\ref{sec:geometry}. Since $|A^{-1}x|\ge|x|/a$ and $|A^{-1}x|\le|x|$ for every $x$,
+\begin{equation}\label{eq:hbounds}
+\frac1{2a}\le h_j\le1 .
+\end{equation}
+
+\begin{lemma}[curvature]\label{lem:curvature}
+For every $p'\in D$ and every $j$,
+\[
+2h_j\,t_j\cdot(p'-p_j)\le\bigl(1-|q_j|^2\bigr)-\frac{|p'-p_j|^2}{a^2}.
+\]
+Consequently $t_j\cdot(p'-p_j)\le CR^2-c_1|p'-p_j|^2$ with $c_1=1/(2a^2)$.
+\end{lemma}
+
+\begin{proof}
+Since $p'\in D$, $|A^{-1}p'|^2\le1$. Write $A^{-1}p'=q_j+A^{-1}(p'-p_j)$ and expand:
+\[
+|q_j|^2+2\,q_j\cdot A^{-1}(p'-p_j)+|A^{-1}(p'-p_j)|^2\le1 .
+\]
+Here $q_j\cdot A^{-1}(p'-p_j)=A^{-1}q_j\cdot(p'-p_j)=h_j\,t_j\cdot(p'-p_j)$ because $A^{-1}$ is symmetric, and
+$|A^{-1}(p'-p_j)|\ge|p'-p_j|/a$. This is the first inequality. For the second divide by $2h_j$ and use
+\eqref{eq:hbounds} and~\eqref{eq:rates}.
+\end{proof}
+
+The next lemma writes the normal $t_j$ in the basis of the facet normals other than $u_j$. Any $n$ of the $n+1$
+facet normals of a simplex are linearly independent, so this basis exists.
+
+\begin{lemma}[edge coefficients]\label{lem:edgecoef}
+For $k\ne j$ put
+\[
+g_{kj}=\frac{\beta_k}{s}\,t_j\cdot(p_j-p_k).
+\]
+Then $t_j=-\sum_{k\ne j}g_{kj}u_k$. For an optimal simplex $g_{kj}=\theta_{jk}/(\tau h_j)$. Under~\eqref{eq:standing},
+after decreasing $R_0$, there is $c_2>0$ with
+\begin{equation}\label{eq:edgecoef}
+g_{kj}\ge c_2\quad(k\ne j),\qquad \frac1{g_{ij}}\le\frac1{c_2},\qquad
+\frac1{g_{ij}}-\lambda_*h_j\ge c_2\quad(i\ne j).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Differentiating the affine identity $y=\sum_k\lambda_k(y)p_k$ in the direction of a vector $x$ gives
+$x=\sum_k(\nabla\lambda_k\cdot x)\,p_k=\sum_{k\ne j}(\nabla\lambda_k\cdot x)(p_k-p_j)$, because
+$\sum_k\nabla\lambda_k=0$. By Lemma~\ref{lem:simplexid}, $\nabla\lambda_k=\beta_ku_k/s$, so
+\[
+t_j\cdot x=\sum_{k\ne j}\frac{\beta_k}{s}\,(u_k\cdot x)\,t_j\cdot(p_k-p_j)=-\sum_{k\ne j}g_{kj}\,u_k\cdot x
+\]
+for every $x$, which is the first claim. For an optimal simplex $s=\tau$, $p_j=Au_j$ and $t_j=A^{-1}u_j/h_j$, so
+$t_j\cdot(p_j-p_k)=A^{-1}u_j\cdot A(u_j-u_k)/h_j=(1-u_j\cdot u_k)/h_j$, and
+$g_{kj}=\beta_k(1-u_j\cdot u_k)/(\tau h_j)=\theta_{jk}/(\tau h_j)$.
+
+For the bounds, Lemma~\ref{lem:curvature} with $p'=p_k$ gives $t_j\cdot(p_j-p_k)\ge c_1|p_j-p_k|^2-CR^2$. Since
+$|p_j-p_k|=|A(q_j-q_k)|\ge|q_j-q_k|\ge|u_j-u_k|-2CR\ge\tau/(4a)$ for small $R$ by~\eqref{eq:rates}, and $s\le\tau$,
+\[
+g_{kj}\ge\frac{\beta_k}{\tau}\Bigl(\frac{c_1\tau^2}{16a^2}-CR^2\Bigr)\ge\frac{\beta_k c_1\tau}{32a^2}
+\]
+for small $R$, and the lower bound for $\beta_k$ in~\eqref{eq:rates} gives the first inequality
+of~\eqref{eq:edgecoef}; the second is the same inequality for $k=i$. For the third, take the scalar product of
+$t_j=-\sum_{k\ne j}g_{kj}u_k$ with $p_j-v$. As $u_k\cdot(p_j-v)=-s$ for $k\ne j$ (Lemma~\ref{lem:simplexid}),
+\[
+s\sum_{k\ne j}g_{kj}=t_j\cdot(p_j-v)=\frac{A^{-1}q_j\cdot(Aq_j-v)}{h_j}=\frac{|q_j|^2-A^{-1}q_j\cdot v}{h_j}
+\le\frac{1+|v|}{h_j} .
+\]
+All $g_{kj}$ are positive, so $g_{ij}\le(1+CR)/(sh_j)$, and with $s\ge\tau-C_1R^2$ we get
+$1/g_{ij}\ge\tau h_j(1-CR)$. By~\eqref{eq:taulambda} and~\eqref{eq:hbounds},
+$1/g_{ij}-\lambda_*h_j\ge h_j(\tau-\lambda_*-C\tau R)\ge(\tau-\lambda_*)/(4a)$ for small $R$.
+\end{proof}
+
+\begin{lemma}[a disk in each facet]\label{lem:facetdisk}
+Put $\rho_0=\tau^3/(16a^2)$. For every $i$, every point $x$ with $u_i\cdot(x-v)=-s$ and $|x-T_i|\le\rho_0$ lies in
+the facet $G_i$.
+\end{lemma}
+
+\begin{proof}
+The barycentric coordinate $\lambda_i$ vanishes on the hyperplane of $G_i$, so $\lambda_i(x)=0$. For $j\ne i$,
+$\lambda_j(T_i)=\theta_{ij}$ and $|\nabla\lambda_j|=\beta_j/s$, so
+\[
+\lambda_j(x)\ge\theta_{ij}-\frac{\beta_j}{s}\rho_0=\beta_j\Bigl(\frac{|u_i-u_j|^2}2-\frac{\rho_0}s\Bigr)\ge
+\beta_j\Bigl(\frac{\tau^2}{8a^2}-\frac{2\rho_0}{\tau}\Bigr)=0
+\]
+by~\eqref{eq:rates} and $s\ge\tau/2$; here $1-u_i\cdot u_j=|u_i-u_j|^2/2$. All barycentric coordinates of $x$ are
+nonnegative and $\lambda_i(x)=0$, so $x\in G_i$.
+\end{proof}
+
+\subsection{The mean speed of a facet}
+Fix an index $i$ and write $u=u_i$. Let
+\[
+\psi=\bigl|\Pi_{e^\perp}u\bigr|=\sqrt{1-(e\cdot u)^2}
+\]
+be the sine of the angle between $u$ and the axis, and for $j\ne i$ put
+\[
+f_j=\bigl|u+\lambda_*h_jt_j\bigr|=\bigl|u+\lambda_*A^{-1}q_j\bigr| .
+\]
+For an optimal simplex this is $f_j(\lambda_*)$ of Proposition~\ref{prop:speedbound}. That proposition is stated for
+exact frames, so we repeat its computation with the errors of~\eqref{eq:rates}.
+
+\begin{lemma}[mean speed]\label{lem:meanspeed}
+Under~\eqref{eq:standing}, with $c_3=\mu\lambda_*\tau/(2\kappa)$,
+\begin{equation}\label{eq:meanspeed}
+\sum_{j\ne i}\theta_{ij}f_j\le\kappa-c_3\psi^2+CR .
+\end{equation}
+Moreover $1-\lambda_*\le f_j\le1+\lambda_*$ and $|f_j-f_k|\le C(\psi+R)$ for all $j,k\ne i$.
+\end{lemma}
+
+\begin{proof}
+Expanding the square,
+\[
+f_j^2=1+2\lambda_*\,u\cdot A^{-1}q_j+\lambda_*^2|A^{-1}q_j|^2 .
+\]
+By~\eqref{eq:tangency}, $\sum_{j\ne i}\theta_{ij}q_j=A^{-1}T_i=A^{-1}(v-su)$. Hence, using~\eqref{eq:Ainvnorm},
+\[
+\sum_{j\ne i}\theta_{ij}\,u\cdot A^{-1}q_j=A^{-1}u\cdot A^{-1}v-s|A^{-1}u|^2\le|v|-s\bigl(1-\mu(1-\psi^2)\bigr)
+\le-\tau\bigl(1-\mu(1-\psi^2)\bigr)+CR ,
+\]
+by~\eqref{eq:standing} and~\eqref{eq:rates}. Next, $|A^{-1}q_j|^2=|q_j|^2-\mu(e\cdot q_j)^2$, $|q_j|\le1$, and by
+Jensen's inequality
+\[
+\sum_{j\ne i}\theta_{ij}(e\cdot q_j)^2\ge\Bigl(e\cdot\sum_{j\ne i}\theta_{ij}q_j\Bigr)^2=\frac{(e\cdot v-s\,e\cdot u)^2}{a^2}
+\ge\frac{s^2(1-\psi^2)-2s|v|}{a^2}\ge\frac{\tau^2(1-\psi^2)}{a^2}-CR ,
+\]
+since $e\cdot A^{-1}x=(e\cdot x)/a$. Together,
+\[
+\sum_{j\ne i}\theta_{ij}f_j^2\le\Phi\bigl(\lambda_*,1-\psi^2\bigr)+CR ,
+\]
+with $\Phi$ as in~\eqref{eq:fsquare}. The function $\Phi(\lambda_*,\cdot)$ is affine with slope
+$\mu\lambda_*\tau(2-\lambda_*\tau/a^2)\ge\mu\lambda_*\tau$, as $\lambda_*\tau\le\tau^2<1\le a^2$, and
+$\Phi(\lambda_*,1)=\kappa^2$ by Proposition~\ref{prop:speedbound}. So
+$\sum_{j\ne i}\theta_{ij}f_j^2\le\kappa^2-\mu\lambda_*\tau\psi^2+CR$. The Cauchy--Schwarz inequality and
+$\sqrt{\kappa^2+x}\le\kappa+x/(2\kappa)$ for $x\ge-\kappa^2$ give~\eqref{eq:meanspeed}.
+
+Since $|A^{-1}q_j|\le|q_j|\le1$ and $\lambda_*\le\tau<1$, we have $1-\lambda_*\le f_j\le1+\lambda_*$. For the last
+claim we may assume $\psi<1/2$, since otherwise $|f_j-f_k|\le2\lambda_*\le4\psi$. Write
+$u=(e\cdot u)e+u'$ and $q_j=(e\cdot q_j)e+q_j'$ with $u',q_j'\perp e$, so $|u'|=\psi$ and $|q_j'|\le1$. By
+Lemma~\ref{lem:simplexid}, $u\cdot(p_j-v)=-s$ for $j\ne i$, and $p_j=Aq_j$, so
+\[
+a\,(e\cdot u)(e\cdot q_j)+u'\cdot q_j'=u\cdot v-s .
+\]
+With~\eqref{eq:standing} and~\eqref{eq:rates} this gives $(e\cdot u)(e\cdot q_j)=-\tau/a+O(\psi+R)$, where
+$|O(x)|\le Cx$. Then
+\[
+u\cdot A^{-1}q_j=\frac{(e\cdot u)(e\cdot q_j)}a+u'\cdot q_j'=-\frac\tau{a^2}+O(\psi+R),
+\]
+\[
+(e\cdot q_j)^2=\frac{\bigl((e\cdot u)(e\cdot q_j)\bigr)^2}{1-\psi^2}=\frac{\tau^2}{a^2}+O(\psi+R),
+\]
+and with $|q_j|^2=1+O(R^2)$,
+\[
+f_j^2=1-\frac{2\lambda_*\tau}{a^2}+\lambda_*^2\Bigl(1-\frac{\mu\tau^2}{a^2}\Bigr)+O(\psi+R).
+\]
+The main term does not depend on $j$. As $f_j+f_k\ge2(1-\lambda_*)$, $|f_j-f_k|=|f_j^2-f_k^2|/(f_j+f_k)\le C(\psi+R)$.
+\end{proof}
+
+\subsection{The inequality}
+
+\begin{lemma}[one vertex of a facet]\label{lem:onevertex}
+Assume~\eqref{eq:standing}. Let $y\in K$ be a point that is not fixed, $w$ a negative normal at $y$, $d=|y-v|$ and
+$\xi=|w-u_i|$. There are $c_4,c_5>0$ such that, if $Ld\le c_4$, then for every $j\ne i$
+\begin{equation}\label{eq:onevertex}
+w\cdot(y-v)>r+w\cdot(p_j-v)-(f_j+\xi)Ld+c_5L^2d^2-C(\xi^2+R^2).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $J=\{0,\dots,n\}\setminus\{i,j\}$, a set of $n-1$ indices. By the second fact after
+Proposition~\ref{prop:anchor} there are a point $x_j\in D$ with $u_k\cdot(x_j-v)\le-s$ for $k\in J$ and a good
+center $b_j\in E(y)$ with $|b_j-x_j|\le L|v-y|=Ld$. Put $g=x_j-p_j$ and $m=b_j-x_j$. Since $u_k\cdot(p_j-v)=-s$ for
+$k\ne j$, we have $u_k\cdot g\le0$ for $k\in J$. By Lemma~\ref{lem:edgecoef},
+\[
+g_{ij}\,u\cdot g=-t_j\cdot g-\sum_{k\in J}g_{kj}\,u_k\cdot g\ge-t_j\cdot g ,
+\]
+so $u\cdot g\ge-t_j\cdot g/g_{ij}$. Split $1/g_{ij}=(1/g_{ij}-\lambda_*h_j)+\lambda_*h_j$ and write $t_j\cdot g=t_j\cdot(g+m)-t_j\cdot m$
+in the second part:
+\[
+u\cdot g\ge\Bigl(\frac1{g_{ij}}-\lambda_*h_j\Bigr)(-t_j\cdot g)+\lambda_*h_j\bigl(-t_j\cdot(g+m)\bigr)+\lambda_*h_j\,t_j\cdot m .
+\]
+Both $x_j=p_j+g$ and $b_j=p_j+g+m$ lie in $D$, since $E(y)\subset D$. Lemma~\ref{lem:curvature} gives
+$-t_j\cdot g\ge c_1|g|^2-CR^2$ and $-t_j\cdot(g+m)\ge c_1|g+m|^2-CR^2$. The two coefficients in front are positive
+and bounded by~\eqref{eq:edgecoef} and~\eqref{eq:hbounds}, so with $\alpha_1=c_1(1/g_{ij}-\lambda_*h_j)\ge c_1c_2$
+and $\alpha_2=c_1\lambda_*h_j\ge c_1\lambda_*/(2a)$,
+\[
+u\cdot g\ge\alpha_1|g|^2+\alpha_2|g+m|^2+\lambda_*h_j\,t_j\cdot m-CR^2 .
+\]
+Now
+\[
+w\cdot(b_j-v)=w\cdot(p_j-v)+w\cdot g+w\cdot m,\qquad w\cdot g\ge u\cdot g-\xi|g| ,
+\]
+and $w\cdot m+\lambda_*h_j\,t_j\cdot m=(u+\lambda_*h_jt_j)\cdot m+(w-u)\cdot m\ge-(f_j+\xi)|m|$. Hence
+\[
+w\cdot(b_j-v)\ge w\cdot(p_j-v)+\alpha_1|g|^2-\xi|g|+\alpha_2|g+m|^2-(f_j+\xi)|m|-CR^2 .
+\]
+We have $\alpha_1|g|^2-\xi|g|\ge\frac{\alpha_1}2|g|^2-\frac{\xi^2}{2\alpha_1}$, and for every $g$,
+$\frac{\alpha_1}2|g|^2+\alpha_2|g+m|^2\ge c_5|m|^2$ with $c_5=\alpha_1\alpha_2/(\alpha_1+2\alpha_2)$ evaluated at the lower
+bounds of $\alpha_1,\alpha_2$; this is the minimum over $g$ of a sum of two quadratics, and the expression is increasing in
+$\alpha_1$ and in $\alpha_2$. Therefore
+\[
+w\cdot(b_j-v)\ge w\cdot(p_j-v)-(f_j+\xi)|m|+c_5|m|^2-C(\xi^2+R^2).
+\]
+The function $x\mapsto-(f_j+\xi)x+c_5x^2$ is decreasing on $[0,(1-\lambda_*)/(2c_5)]$, because $f_j\ge1-\lambda_*$
+(Lemma~\ref{lem:meanspeed}). With $c_4=(1-\lambda_*)/(2c_5)$ and $|m|\le Ld\le c_4$ we may replace $|m|$ by $Ld$.
+Finally $b_j\in E(y)$, so~\eqref{eq:negnormal} gives $w\cdot(b_j-y)<-r$, that is $w\cdot(y-v)>r+w\cdot(b_j-v)$.
+\end{proof}
+
+\begin{theorem}[support inequality]\label{thm:support}
+Let $a>1$ and $C_1\ge1$. There are $\delta,\xi_0,c,C>0$, depending only on $n$, $a$ and $C_1$, with the following
+property. Let $L_c/2\le L\le2L_c$ and $F\in\cF(D,r,L)$, and suppose that~\eqref{eq:standing} holds for some $R>0$.
+Let $y\in K$ be a point that is not fixed and $w$ a negative normal at $y$, and suppose that
+\[
+R\le d:=|y-v|\le\delta\qquad\text{and}\qquad \xi:=|w-u_i|\le\xi_0
+\]
+for some $i$. Then, with $\psi=|\Pi_{e^\perp}u_i|$,
+\begin{equation}\label{eq:support}
+w\cdot(y-v)>r-s-\frac L{L_c}\,d+c\,d\psi^2+c\,d^2+c\,(\psi+\sqrt d)\,\xi-C(R^2+Rd).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+The idea is to average~\eqref{eq:onevertex} over $j$. With the tangency weights $\theta_{ij}$ the average of
+$w\cdot(p_j-v)$ is about $-s$ and Lemma~\ref{lem:meanspeed} bounds the average of $f_j$, which gives every term
+of~\eqref{eq:support} except the one in $\xi$. That term comes from moving a small part of the weight onto the
+vertex where $w\cdot(p_j-v)$ is largest; the facet disk of Lemma~\ref{lem:facetdisk} makes this vertex gain an
+amount proportional to $\xi$.
+
+Take $\delta\le R_0$, so that Lemmas~\ref{lem:rates}--\ref{lem:onevertex} apply, and $\delta\le c_4/(2L_c)$, so that
+$Ld\le c_4$. Write $u=u_i$.
+
+\emph{Step 1: a vertex that gains, and $\xi\le Cd$.} If $\xi=0$, put $x=T_i$. Otherwise $w\ne u$, and
+$|w-u|\le\xi_0<2$ shows $w\ne-u$, so $\Pi_{u^\perp}w\ne0$; let $x=T_i+\rho_0\,\Pi_{u^\perp}w/|\Pi_{u^\perp}w|$. By
+Lemma~\ref{lem:facetdisk}, $x\in G_i$, so $x$ is a convex combination of the vertices $p_j$, $j\ne i$, and some
+$j_*\ne i$ satisfies $w\cdot(p_{j_*}-v)\ge w\cdot(x-v)$. Since $|w-u|^2=2-2w\cdot u$, we have $w\cdot u=1-\xi^2/2$
+and $|\Pi_{u^\perp}w|^2=1-(w\cdot u)^2=\frac{\xi^2}2\bigl(2-\frac{\xi^2}2\bigr)\ge\frac{\xi^2}2$ for $\xi\le\sqrt2$.
+Hence
+\begin{equation}\label{eq:maxvertex}
+w\cdot(p_{j_*}-v)\ge-s\,w\cdot u+\rho_0|\Pi_{u^\perp}w|\ge-s+c_6\,\xi,\qquad c_6=\rho_0/\sqrt2 .
+\end{equation}
+Apply~\eqref{eq:onevertex} at $j_*$ and use $w\cdot(y-v)\le d$, $f_{j_*}+\xi\le4$ and $s-r=(s-\tau)-\eta\le\zeta\le
+C_1R^2$:
+\[
+c_6\,\xi<d+(s-r)+4Ld+C(\xi^2+R^2)\le(1+8L_c)d+C\xi^2+CR^2 .
+\]
+Choose $\xi_0\le c_6/(2C)$, so that $C\xi^2\le c_6\xi/2$. Since $R^2\le Rd\le d$, this gives
+\begin{equation}\label{eq:xid}
+\xi\le C_7\,d
+\end{equation}
+for a constant $C_7$.
+
+\emph{Step 2: averaging.} Let $\epsilon_0\in(0,1/4]$, to be chosen, and $\sigma=\epsilon_0(\psi+\sqrt d)\le1/2$. The
+numbers $\pi_j=(1-\sigma)\theta_{ij}+\sigma\,[j=j_*]$, $j\ne i$, are nonnegative and add up to $1$. Averaging
+\eqref{eq:onevertex} with these weights gives
+\[
+w\cdot(y-v)>r+\sum_{j\ne i}\pi_j\,w\cdot(p_j-v)-Ld\sum_{j\ne i}\pi_jf_j-\xi Ld+c_5L^2d^2-C(\xi^2+R^2).
+\]
+By~\eqref{eq:tangency}, $\sum_{j\ne i}\theta_{ij}\,w\cdot(p_j-v)=w\cdot(T_i-v)=-s\,w\cdot u=-s+s\xi^2/2$, and
+with~\eqref{eq:maxvertex},
+\[
+\sum_{j\ne i}\pi_j\,w\cdot(p_j-v)\ge(1-\sigma)(-s)+\sigma(-s+c_6\xi)=-s+c_6\sigma\xi .
+\]
+By Lemma~\ref{lem:meanspeed},
+\[
+\sum_{j\ne i}\pi_jf_j=\sum_{j\ne i}\theta_{ij}f_j+\sigma\Bigl(f_{j_*}-\sum_{j\ne i}\theta_{ij}f_j\Bigr)\le\kappa-c_3\psi^2+CR+C\sigma(\psi+R).
+\]
+Since $\kappa L=L/L_c$, these three displays give
+\begin{multline*}
+w\cdot(y-v)>r-s-\frac L{L_c}d+c_3Ld\psi^2+c_5L^2d^2+c_6\sigma\xi\\
+-CLd\sigma(\psi+R)-\xi Ld-C\xi^2-CLdR-CR^2 .
+\end{multline*}
+We estimate the negative terms. First, as $\psi\le1$ and $d\le1$,
+\[
+d\sigma(\psi+R)=\epsilon_0\bigl(d\psi^2+d^{3/2}\psi+d\psi R+d^{3/2}R\bigr)\le\epsilon_0\Bigl(\frac32d\psi^2+\frac12d^2\Bigr)+2dR ,
+\]
+using $d^{3/2}\psi\le(d\psi^2+d^2)/2$. Choose $\epsilon_0$ so small that $CL\epsilon_0\cdot\frac32\le c_3L/2$ and
+$CL\epsilon_0\cdot\frac12\le c_5L^2/2$ for all $L\in[L_c/2,2L_c]$. Then
+$CLd\sigma(\psi+R)\le\frac{c_3L}2d\psi^2+\frac{c_5L^2}2d^2+CdR$. Second, $c_6\sigma\xi\ge c_6\epsilon_0\sqrt d\,\xi$, and
+by~\eqref{eq:xid},
+\[
+\xi Ld+C\xi^2\le\bigl(2L_c\sqrt d+CC_7\sqrt d\bigr)\sqrt d\,\xi\le\frac{c_6\epsilon_0}2\sqrt d\,\xi
+\]
+after decreasing $\delta$. So these two terms use at most half of $c_6\sigma\xi$. The remaining terms are at most
+$C(R^2+Rd)$. Hence
+\[
+w\cdot(y-v)>r-s-\frac L{L_c}d+\frac{c_3L}2d\psi^2+\frac{c_5L^2}2d^2+\frac{c_6\epsilon_0}2(\psi+\sqrt d)\xi-C(R^2+Rd),
+\]
+and $L\ge L_c/2$ bounds the coefficients below by a constant $c$. This is~\eqref{eq:support}.
+\end{proof}
+
+The theorem needs no Hausdorff modulus: only the value $F(y)$ at the single point $y$ enters, through the good
+centers $b_j$. The modulus $H$ enters the search through Corollary~\ref{cor:onecap}, which provides the index $i$.
+
+\section{The polar mesh and the upper bound at the critical speed}\label{sec:mesh}
+
+This section proves the upper bound at the critical speed $L=L_c$. The list has two parts. A grid, as in
+\cite[Section~5.1]{BallRates}, either contains a fixed point or forces the anchor to within $R$ of the center and the
+contact radius to within $R^2$ of $\tau$; then Theorem~\ref{thm:support} applies. A \emph{polar mesh} on the sphere
+of radius $\Lambda=R^\gamma$ about the center, with
+\begin{equation}\label{eq:gamma}
+\gamma=\frac{2(n-1)}{3n-4},
+\end{equation}
+then contains a point $y$ that lies almost exactly in the direction $-u_i$ from the anchor, where $u_i$ is the facet
+normal that Corollary~\ref{cor:onecap} attaches to the whole mesh. At that point the gain terms of~\eqref{eq:support}
+cannot be paid for, so the mesh contains a fixed point. For $n\ge3$ we have $\frac23<\gamma<1$: the lower bound holds
+because $3(n-1)>3n-4$, and the upper bound because $2(n-1)<3n-4$.
+
+All lists in this section are deterministic and nonadaptive. Throughout, $a>1$ and $n\ge3$.
+
+\subsection{Grids that locate the anchor}\label{sec:grids}
+Let $F\in\cF(D,r,L)$ have anchor $v$ and contact radius $s$, and put $c_D=\tau/(2a^2)$. Then
+\begin{equation}\label{eq:fixedspheroid}
+\rho_F=\frac{r-s}{1+L}\ge\frac{\eta+c_D|v|^2}{1+L},\qquad v+\rho_FB\subset\Fix F\ \text{ if }\rho_F\ge0 .
+\end{equation}
+The inclusion is Proposition~\ref{prop:anchor}. The inequality says $\tau-s\ge c_D|v|^2$; when $s>0$ this is
+\eqref{eq:tracebound}, applied to the contact simplex, which lies in $D$ by Lemma~\ref{lem:contact}(3), and when
+$s=0$ it holds because $v\in D$ gives $|v|\le a$, so $c_D|v|^2\le\tau/2$.
+
+A finite set $\mathcal N$ is a \emph{$\sigma$-net} of a set $X$ if every point of $X$ lies within distance $\sigma$ of a
+point of $\mathcal N$. A $\sigma$-net of a set $X\subset\rho'B$ can be chosen inside $X$ with at most $C_n(\rho'/\sigma+1)^n$
+points, where $C_n$ depends only on $n$: a maximal subset of $X$ whose points are at mutual distance greater than
+$\sigma$ is a $\sigma$-net, and the balls of radius $\sigma/2$ about its points are disjoint and lie in
+$(\rho'+\sigma)B$. If $\mathcal N$ is a $\sigma$-net of a set that contains $v$ and $\rho_F>\sigma$, then a point of $\mathcal N$ lies
+in $v+\rho_FB$, and so it is a fixed point by~\eqref{eq:fixedspheroid}.
+
+Put $\chi=c_D/(4(1+L))$. Since $D\subset aB$, the anchor of every map lies in $aB$.
+
+\begin{proposition}[the list for $\eta>0$]\label{prop:etalist}
+For every $L\ge0$ there is $C$, depending only on $n$, $a$ and $L$, with the following property. For every
+$\eta\in(0,1]$ there is a list $Q_\eta\subset D$ with $|Q_\eta|\le C\eta^{-n/2}$ that contains a fixed point of every
+$F\in\cF(D,r,L)$ with $r\ge\tau+\eta$.
+\end{proposition}
+
+\begin{proof}
+Let $Q_\eta$ consist of a $\chi\eta$-net of $D\cap\sqrt\eta B$ and, for each $k\ge0$ with $\rho_k=2^k\sqrt\eta\le a$,
+a $\chi\rho_k^2$-net of the shell $D\cap\{\rho_k\le|x|\le2\rho_k\}$, all chosen inside $D$. The first net has at most
+$C_n(1/(\chi\sqrt\eta)+1)^n$ points and the $k$-th at most $C_n(2/(\chi\rho_k)+1)^n$; as $\rho_k$ doubles with $k$,
+the total is at most $C\eta^{-n/2}$. Let $F\in\cF(D,r,L)$ with $r\ge\tau+\eta$, so that~\eqref{eq:fixedspheroid}
+holds with $r-\tau\ge\eta$ in place of $\eta$. If $|v|\le\sqrt\eta$, then $\rho_F\ge\eta/(1+L)>\chi\eta$, since
+$c_D<1$. If $v$ lies in the $k$-th shell, then $\rho_F\ge c_D\rho_k^2/(1+L)>\chi\rho_k^2$. In both cases the net that
+covers $v$ contains a fixed point.
+\end{proof}
+
+When $\eta$ is small or negative this list is too long, and we stop the grid at a radius $R$. For $R\in(0,1]$ let
+$\mathcal G_R\subset D$ consist of a $\chi R^2$-net of $D\cap RB$ and, for each $k\ge0$ with $\rho_k=2^kR\le a$, a
+$\chi\rho_k^2$-net of $D\cap\{\rho_k\le|x|\le2\rho_k\}$. As before, $|\mathcal G_R|\le CR^{-n}$ with $C$ depending only on
+$n$, $a$ and $L$.
+
+\begin{lemma}[grids]\label{lem:grid}
+Let $R\in(0,1]$ and $\zeta\le c_DR^2/2$. If $F\in\cF(D,r,L)$ has no fixed point in $\mathcal G_R$, then
+\[
+|v|<R,\qquad \tau-s<R^2,\qquad |\eta|<R^2 .
+\]
+In particular $F$ satisfies~\eqref{eq:standing} with $C_1=1$.
+\end{lemma}
+
+\begin{proof}
+If $v$ lies in the $k$-th shell, then by~\eqref{eq:fixedspheroid} and $\eta\ge-\zeta$,
+$\rho_F\ge(c_D\rho_k^2-\zeta)/(1+L)\ge c_D\rho_k^2/(2(1+L))>\chi\rho_k^2$, and the $k$-th net contains a fixed
+point. So $|v|<R$. The central net then contains a fixed point unless $\rho_F\le\chi R^2$, that is,
+$r-s\le\chi(1+L)R^2=c_DR^2/4$. In that case $\tau-s=(r-s)-\eta\le c_DR^2/4+\zeta<R^2$, because $c_D<1$. As
+$s\le\tau$, also $\eta\le r-s<R^2$, and $-\eta\le\zeta<R^2$.
+\end{proof}
+
+\subsection{The polar mesh}\label{sec:polarmesh}
+For a unit vector $q$ put
+\[
+\psi(q)=|\Pi_{e^\perp}q|=\sqrt{1-(e\cdot q)^2},
+\]
+the sine of the angle between $q$ and the long axis. So $\psi(-q)=\psi(q)$, the number $\psi$ of
+Theorem~\ref{thm:support} is $\psi(u_i)$, and $|\psi(q)-\psi(q')|\le|q-q'|$ because $\Pi_{e^\perp}$
+does not increase lengths. If $e\cdot q\ge0$, then
+\begin{equation}\label{eq:polechord}
+|q-e|^2=2(1-e\cdot q)\le2\bigl(1-(e\cdot q)^2\bigr)=2\psi(q)^2,
+\end{equation}
+and likewise $|q+e|\le\sqrt2\,\psi(q)$ if $e\cdot q\le0$. Write $\mathbb S$ for the unit sphere of $\R^n$.
+
+We need nets on the sphere. A $\sigma$-net of a set $X\subset\mathbb S$ that lies in a ball of radius
+$\rho'\ge\sigma$ can be chosen inside $X$ with at most $C_n(\rho'/\sigma)^{n-1}$ points: take a maximal subset of
+$X$ whose points are at mutual distance greater than $\sigma$; the parts of $\mathbb S$ within distance $\sigma/2$ of
+its points are disjoint, each has $(n-1)$-dimensional area at least $c_n\sigma^{n-1}$, and all of them lie in the
+part of $\mathbb S$ within distance $3\rho'$ of the center of the ball, whose area is at most $C_n\rho'^{n-1}$.
+
+\begin{lemma}[nets are connected]\label{lem:netgraph}
+Let $X$ be a connected set and $\mathcal N\subset X$ a finite $\sigma$-net of $X$. Then the graph on $\mathcal N$ that joins two
+points at distance at most $3\sigma$ is connected. Consequently $\mathcal N$ can be joined by $|\mathcal N|-1$ segments of length at
+most $3\sigma$, each between two points of $\mathcal N$, so that the union of $\mathcal N$ and the segments is connected.
+\end{lemma}
+
+\begin{proof}
+Suppose $\mathcal N=\mathcal N_1\cup \mathcal N_2$ with $\mathcal N_1,\mathcal N_2$ nonempty and no edge between them. The sets
+$X_l=\{x\in X:\ \dist(x,\mathcal N_l)\le\sigma\}$, $l=1,2$, are closed in $X$ and cover $X$, so as $X$ is connected they
+have a common point $x$. Then $|g_1-g_2|\le|g_1-x|+|x-g_2|\le2\sigma$ for some $g_l\in \mathcal N_l$, an edge between $\mathcal N_1$ and
+$\mathcal N_2$. For the second statement take the edges of a spanning tree.
+\end{proof}
+
+From now on fix the radius $R\in(0,1]$ and put
+\[
+\Lambda=R^\gamma,\qquad \varpi=\frac R\Lambda=R^{1-\gamma}.
+\]
+Since $\gamma<1$, the ratio $\varpi$ tends to $0$ with $R$. A point $v$ with $|v|<R$ is seen from a point at
+distance about $\Lambda$ under an angle of order $\varpi$, so $\varpi$ is the uncertainty in direction that the
+unknown anchor causes. Since $\gamma>2/3$, we have $\varpi/\sqrt\Lambda=R^{1-3\gamma/2}\ge1$.
+
+\begin{lemma}[polar mesh]\label{lem:mesh}
+Let $\alpha\in(0,1]$ and $d_0>0$. There are $R_1\in(0,1]$ and $C$, depending only on $n$, $\alpha$ and $d_0$, with
+the following property. For $0<R\le R_1$ and $H\ge0$ there is a finite set $M\subset\Lambda B$ such that
+\begin{enumerate}
+\item the points of $M$ can be listed as $y^0,y^1,\dots,y^m$, with repetitions, so that every point of $M$ occurs
+and $|y^l-y^{l-1}|\le d_0/(1+H)$ for $l=1,\dots,m$;
+\item for every point $v$ with $|v|<R$ and every unit vector $u$ there is $y\in M$ with
+\[
+\frac\Lambda2\le|y-v|\le2\Lambda\qquad\text{and}\qquad\Bigl|\frac{y-v}{|y-v|}+u\Bigr|\le\alpha\bigl(\sqrt\Lambda+\psi(u)\bigr);
+\]
+\item $|M|\le C\bigl(R^{-(n-1)/(3n-4)}+|\log R|+H\Lambda\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+The construction is shown in Figure~\ref{fig:mesh}. Near the two poles $\pm\Lambda e$ the mesh is a fine grid; away
+from them it is a net whose spacing grows with the distance from the poles, joined to the nearest pole by chords.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=2.2]
+\draw[gray] (0,0) circle (1);
+\draw[gray,dashed] (-1.25,0) -- (1.25,0) node[right] {$e$};
+\fill (0,0) circle (0.02) node[below left] {$0$};
+\draw[thick] (-1,0) -- (1,0);
+\draw[thick] (-14:1) arc (-14:14:1); \draw[thick] (166:1) arc (166:194:1);
+\foreach \ang in {-14,-10,...,14} { \fill ({cos(\ang)},{sin(\ang)}) circle (0.022); \fill ({-cos(\ang)},{sin(\ang)}) circle (0.022); }
+\foreach \ang in {25,40,60,90,120,140,155} { \fill ({cos(\ang)},{sin(\ang)}) circle (0.02); \fill ({cos(\ang)},{-sin(\ang)}) circle (0.02); }
+\foreach \ang in {25,40,60} { \draw ({cos(\ang)},{sin(\ang)}) -- (1,0); \draw ({cos(\ang)},{-sin(\ang)}) -- (1,0); }
+\foreach \ang in {120,140,155} { \draw ({cos(\ang)},{sin(\ang)}) -- (-1,0); \draw ({cos(\ang)},{-sin(\ang)}) -- (-1,0); }
+\draw ({cos(90)},{sin(90)}) -- (1,0); \draw ({cos(90)},{-sin(90)}) -- (1,0);
+\node at (0.55,0.95) {$\Lambda\,\mathcal Z_k$};
+\node at (1.22,0.32) {$\Lambda\,\mathcal P$};
+\fill[gray] (0.06,0.05) circle (0.015) node[above right] {$v$};
+\end{tikzpicture}
+\caption{The polar mesh in a plane through the axis (schematic). The small dots near $\pm\Lambda e$ are the polar
+grid $\Lambda\mathcal P$, the large dots the nets $\Lambda\mathcal Z_k$, and the chords join them to the nearest pole.
+The anchor $v$ is unknown but lies within $R$ of the center.}\label{fig:mesh}
+\end{figure}
+
+\begin{proof}
+\emph{The construction.} Put $\sigma_0=\alpha\sqrt\Lambda/4$. Let $\mathcal P\subset\mathbb S$ be the union of
+$\{e,-e\}$ with a $\sigma_0$-net, chosen inside the set, of each of the two polar caps
+\[
+\mathcal C_\pm=\{q\in\mathbb S:\ \pm e\cdot q\ge0,\ \psi(q)\le8\varpi\}.
+\]
+For $k\ge0$ put $\Psi_k=2^k\cdot8\varpi$, and for each $k$ with $\Psi_k\le1$ let $\mathcal Z_k\subset\mathbb S$ be the
+union of two $\alpha\Psi_k/16$-nets, chosen inside the sets, of the two halves
+\[
+\{q\in\mathbb S:\ \pm e\cdot q\ge0,\ \Psi_k\le\psi(q)\le2\Psi_k\}
+\]
+of the zone $\{\Psi_k\le\psi\le2\Psi_k\}$. The
+mesh $M$ consists of the points on the following segments, placed on each segment at spacing at most $d_0/(1+H)$ and
+including both ends:
+\begin{enumerate}
+\item[(a)] for each cap $\mathcal C_\pm$, the segments $[\Lambda g,\Lambda g']$ given by Lemma~\ref{lem:netgraph} for
+the net $\mathcal P\cap\mathcal C_\pm$ of the connected set $\mathcal C_\pm$;
+\item[(b)] for each $k$ and each $q\in\mathcal Z_k$, the chord $[\Lambda q,\pm\Lambda e]$, with the sign of $e\cdot q$
+($+$ if $e\cdot q=0$);
+\item[(c)] the diameter $[-\Lambda e,\Lambda e]$.
+\end{enumerate}
+We take $R_1$ so small that $\varpi\le1/16$ and $R\le\Lambda/4$ for $R\le R_1$; this is possible because $\gamma<1$.
+Then $8\varpi\le\frac12$, so each cap $\mathcal C_\pm$ is a connected spherical cap that contains $\pm e$, and
+$\sigma_0\le\frac14$.
+
+\emph{Property (1).} All segments lie in $\Lambda B$, which is convex, so $M\subset\Lambda B$. The segments of (a)
+join the points of $\Lambda(\mathcal P\cap\mathcal C_\pm)$, the chords of (b) join every point of
+$\Lambda\mathcal Z_k$ to $\pm\Lambda e$, and the diameter joins $-\Lambda e$ to $\Lambda e$. So the union of the
+segments is connected, and so is the graph on $M$ whose edges join consecutive points of a segment. A walk that goes
+around a spanning tree of this graph, along every edge once in each direction, is a list as in (1).
+
+\emph{Property (2).} Let $|v|<R$ and let $u$ be a unit vector. As $|v|<\Lambda$, the ray $\{v-\ell u:\ \ell\ge0\}$
+meets the sphere $\Lambda\mathbb S$ at exactly one point; write it as $\Lambda q_*$, with $q_*\in\mathbb S$ and
+$\Lambda q_*=v-\ell_*u$. Then $|\ell_*-\Lambda|\le|v|<R$, so
+\[
+\Lambda|q_*+u|=|v+(\Lambda-\ell_*)u|\le2R,\qquad\text{that is}\qquad |q_*+u|\le2\varpi,
+\]
+and therefore $|\psi(q_*)-\psi(u)|\le2\varpi$. Now let $q\in\mathbb S$ with $|q-q_*|\le\frac14$ and put
+$y=\Lambda q$. Then $y-v=-\ell_*u+\Lambda(q-q_*)$, so $d=|y-v|$ satisfies $|d-\ell_*|\le\Lambda|q-q_*|$, and
+$d\in[\Lambda-R-\Lambda/4,\ \Lambda+R+\Lambda/4]\subset[\Lambda/2,2\Lambda]$. Moreover
+\begin{equation}\label{eq:dirshift}
+\Bigl|\frac{y-v}{d}+u\Bigr|=\frac{|(y-v)+\ell_*u+(d-\ell_*)u|}{d}\le\frac{2\Lambda|q-q_*|}{d}\le4|q-q_*| .
+\end{equation}
+It remains to find a point $q$ of $\mathcal P$ or of some $\mathcal Z_k$ close to $q_*$. If $\psi(q_*)\le8\varpi$,
+then $q_*$ lies in one of the caps, and some $q\in\mathcal P$ has $|q-q_*|\le\sigma_0$; by~\eqref{eq:dirshift} the
+direction error is at most $4\sigma_0=\alpha\sqrt\Lambda$. Otherwise $\Psi_k\le\psi(q_*)\le2\Psi_k$ for some $k$
+with $\Psi_k\le1$, since $\psi\le1$ and the zones cover $[8\varpi,1]$. Some $q\in\mathcal Z_k$ has
+$|q-q_*|\le\alpha\Psi_k/16$, and the direction error is at most $\alpha\Psi_k/4$. As
+$\psi(u)\ge\psi(q_*)-2\varpi\ge\Psi_k-\Psi_k/4$, this is at most $\alpha\psi(u)/3$. In both cases
+(2) holds.
+
+\emph{Property (3).} By~\eqref{eq:polechord} each cap lies in the ball of radius $8\sqrt2\varpi<12\varpi$ about $\pm e$,
+and $\sigma_0\le\varpi\le12\varpi$ because $\sqrt\Lambda\le\varpi$. So
+\[
+|\mathcal P|\le2+2C_n\Bigl(\frac{12\varpi}{\sigma_0}\Bigr)^{n-1}\le C\Bigl(\frac{\varpi}{\sqrt\Lambda}\Bigr)^{n-1}
+=CR^{(n-1)(1-3\gamma/2)}=CR^{-(n-1)/(3n-4)},
+\]
+using $1-\frac32\gamma=-\frac1{3n-4}$. By~\eqref{eq:polechord}, the two halves of the zone of index $k$ lie in the
+balls of radius $2\sqrt2\Psi_k<3\Psi_k$ about $e$ and about $-e$, so $|\mathcal Z_k|\le2C_n(48/\alpha)^{n-1}$. The
+number of indices $k$ is at most $1+\log_2(1/\varpi)\le
+C(1+|\log R|)$. The lengths of the segments add up as follows. The segments of (a) number fewer than $|\mathcal P|$, and
+each has length at most $3\Lambda\sigma_0$, so their total length is at most
+\[
+3\Lambda\sigma_0|\mathcal P|\le C\Lambda^{3/2}\Bigl(\frac{\varpi}{\sqrt\Lambda}\Bigr)^{n-1}
+=C\,\frac{R^{n-1}}{\Lambda^{3(n-2)/2}}=C\Lambda .
+\]
+The last equality is where the value~\eqref{eq:gamma} of $\gamma$ is used: it is equivalent to
+$R^{n-1}=\Lambda^{(3n-4)/2}$, that is, to $\gamma(3n-4)=2(n-1)$. A chord of (b) from a point of $\Lambda\mathcal Z_k$
+has length at most $\sqrt2\Lambda\psi(q)\le2\sqrt2\Lambda\Psi_k$, by~\eqref{eq:polechord}, so the chords have
+total length at most $C\Lambda\sum_k\Psi_k\le2C\Lambda$, the $\Psi_k$ being a geometric sequence with largest term
+at most $1$. The diameter has length $2\Lambda$. A segment of length $\ell$ carries at most $\ell(1+H)/d_0+2$ points
+of $M$, so
+\[
+|M|\le2\Bigl(|\mathcal P|+\sum_k|\mathcal Z_k|+1\Bigr)+\frac{(1+H)C\Lambda}{d_0}
+\le C\bigl(R^{-(n-1)/(3n-4)}+|\log R|+H\Lambda\bigr),
+\]
+where in the last step the constant terms and $\Lambda\le1$ were absorbed into $R^{-(n-1)/(3n-4)}\ge1$.
+\end{proof}
+
+\subsection{The upper bound}
+
+\begin{proposition}[upper bound at the critical speed]\label{prop:critupper}
+Let $n\ge3$ and $a>1$. There are $C,\zeta_0>0$, depending only on $n$ and $a$, such that for $H\ge1$,
+\[
+N_1(\eta,L_c,H)+1\le
+\begin{cases}
+C\min\bigl\{\eta^{-n/2},\,H^{n/(n+\gamma)}\bigr\},&0<\eta\le1,\\
+CH^{n/(n+\gamma)},&\eta=0,\\
+C\bigl(H^{n/(n+\gamma)}+H\zeta^{\gamma/2}\bigr),&0<\zeta\le\zeta_0 .
+\end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+For
+$0<\eta\le1$, Proposition~\ref{prop:etalist} with $L=L_c$ gives a list of at most $C\eta^{-n/2}$ points. It remains
+to give, for every $\eta\ge-\zeta_0$, a list of at most $C(H^{n/(n+\gamma)}+H\zeta^{\gamma/2})$ points; for
+$\eta\ge0$ this is $CH^{n/(n+\gamma)}$.
+
+\emph{Constants.} Let $\delta_1,\xi_0,c,C_8$ be the constants $\delta,\xi_0,c,C$ of Theorem~\ref{thm:support} with
+$C_1=1$; they depend only on $n$ and $a$. Put $\alpha=\sqrt{c/8}$, which we may assume is at most $1$. Let
+$\epsilon=\min\{\xi_0,\tau/(4a)\}$, and let $\delta_2,d_0$ be the constants of Corollary~\ref{cor:onecap} for this
+$\epsilon$ and $L=L_c$. Let $R_1$ be given by Lemma~\ref{lem:mesh} for $\alpha$ and $d_0$. Choose $R_2\in(0,R_1]$ so
+small that, with $\Lambda_2=R_2^\gamma$,
+\[
+2\Lambda_2\le\min\Bigl\{\delta_1,\ \delta_2,\ \frac{c^2}{16}\Bigr\},\qquad R_2^2\le\delta_2,\qquad
+6(C_8+1)R_2^{1-\gamma}\le\frac c4 .
+\]
+This is possible because $\gamma<1$, and each of these conditions also holds with any $R\in(0,R_2]$ in place of
+$R_2$. Finally put $C_0=\sqrt{2/c_D}=2a/\sqrt\tau$, $\zeta_0=(R_2/C_0)^2$ and
+$H_0=R_2^{-(n+\gamma)}$.
+
+\emph{The list.} Let $\eta\ge-\zeta_0$ and $H\ge1$. Put $\tilde H=\max\{H,H_0\}$ and
+\[
+R=\max\bigl\{\tilde H^{-1/(n+\gamma)},\ C_0\sqrt\zeta\bigr\}\le R_2 .
+\]
+The list is $Q=\mathcal G_R\cup M$, where $\mathcal G_R$ is the grid of Section~\ref{sec:grids} for $L=L_c$ and $M$ is the polar mesh of
+Lemma~\ref{lem:mesh} for $\alpha$, $d_0$, $R$ and $\tilde H$. Its size is
+\[
+|Q|\le C\bigl(R^{-n}+R^{-(n-1)/(3n-4)}+|\log R|+\tilde H R^\gamma\bigr)\le C\bigl(R^{-n}+\tilde HR^\gamma\bigr).
+\]
+Since $R\ge\tilde H^{-1/(n+\gamma)}$, we have $R^{-n}\le\tilde H^{n/(n+\gamma)}$. If
+$R=\tilde H^{-1/(n+\gamma)}$, then $\tilde HR^\gamma=\tilde H^{n/(n+\gamma)}$; otherwise $R=C_0\sqrt\zeta$ and
+$\tilde HR^\gamma=C_0^\gamma\tilde H\zeta^{\gamma/2}$. As $\tilde H\le H_0H$, in both cases
+$|Q|\le C(H^{n/(n+\gamma)}+H\zeta^{\gamma/2})$.
+
+\emph{The list succeeds.} Let $F\in\cF_H(D,r,L_c)$, so also $F\in\cF_{\tilde H}(D,r,L_c)$, and suppose that no point
+of $Q$ is fixed. Since $C_0\sqrt\zeta\le R$, we have $\zeta\le c_DR^2/2$, and Lemma~\ref{lem:grid} gives $|v|<R$,
+$\tau-s<R^2$ and $|\eta|<R^2$. So~\eqref{eq:standing} holds with $C_1=1$, and $|\eta|\le\delta_2$ and
+$s\ge\tau-\delta_2$. The points of $M$ lie in $\Lambda B\subset D$, hence in $K$, none of them is fixed, they satisfy
+$|y|\le\Lambda\le\delta_2$, and by Lemma~\ref{lem:mesh}(1) they can be listed with consecutive points at distance at
+most $d_0/(1+\tilde H)$. Corollary~\ref{cor:onecap} gives an index $i$ such that every negative normal $w$ at every
+point of $M$ satisfies $|w-u_i|<\epsilon\le\xi_0$. Write $u=u_i$ and $\psi=\psi(u)$.
+
+By Lemma~\ref{lem:mesh}(2), with this $u$ and the anchor $v$, there is $y\in M$ with
+$d=|y-v|\in[\Lambda/2,2\Lambda]$ and $\nu=(y-v)/d$ satisfying $|\nu+u|\le\alpha(\sqrt\Lambda+\psi)$. Let $w$ be a
+negative normal at $y$ and $\xi=|w-u|$. For unit vectors, $w\cdot\nu=-1+|w+\nu|^2/2$ and
+$|w+\nu|\le\xi+|\nu+u|$, so
+\begin{equation}\label{eq:meshupper}
+w\cdot(y-v)=d\,w\cdot\nu\le-d+d\xi^2+d|\nu+u|^2\le-d+d\xi^2+2\alpha^2d(\Lambda+\psi^2).
+\end{equation}
+On the other hand $R\le\Lambda/4\le d\le2\Lambda\le\delta_1$, so Theorem~\ref{thm:support} applies with $L=L_c$ and
+gives
+\[
+w\cdot(y-v)>r-s-d+c\,d\psi^2+c\,d^2+c\,(\psi+\sqrt d)\,\xi-C_8(R^2+Rd).
+\]
+Compare the two bounds. We have $s-r=(s-\tau)-\eta\le\zeta\le R^2$. By the choice of $\alpha$,
+$2\alpha^2d\psi^2\le\frac c4d\psi^2$ and, as $\Lambda\le2d$, $2\alpha^2d\Lambda\le4\alpha^2d^2=\frac c2d^2$. As
+$\xi\le2$ and $\sqrt d\le\sqrt{2\Lambda_2}\le c/4$, $d\xi^2\le2\sqrt d\,\xi\cdot\sqrt d\le\frac c2\sqrt d\,\xi$.
+Hence
+\[
+\frac c2\,d^2<(C_8+1)(R^2+Rd).
+\]
+Now $R=\varpi\Lambda\le2\varpi d$, so $R^2+Rd\le(4\varpi^2+2\varpi)d^2\le6\varpi d^2$, and the right side is at most
+$6(C_8+1)R_2^{1-\gamma}d^2\le\frac c4d^2$. This is a contradiction, so $Q$ contains a fixed point of $F$.
+\end{proof}
+
+The exponent $\gamma$ is chosen to balance the two costs of the mesh. The polar grid must resolve directions to
+within $\sqrt\Lambda$ over a cap of angular radius $\varpi$, and joining its points costs a total length
+$R^{n-1}/\Lambda^{3(n-2)/2}$; the zones and the chords cost a length of order $\Lambda$. The two agree exactly
+when $\Lambda=R^\gamma$. A larger $\Lambda$ would make the chords, and so the factor $H\Lambda$, more expensive, and a
+smaller one would make the polar grid longer.
+
+\section{The lower bound at the critical speed}\label{sec:stopped}
+
+This section proves the lower half of Theorem~\ref{thm:A}. The maps are random, as in~\cite[Section~6]{BallRates}: the fiber
+of a site is one facet of a simplex near the optimal simplex of the axial frame, thickened by $r$, and the facet is
+chosen by randomly weighted scores. The new feature is that the simplex slides along the long axis toward the site,
+by the second motion of Lemma~\ref{lem:motions}, at the largest speed the class allows, and stops at an independent
+random distance $U$ of order $\Lambda=R^\gamma$. A site before the stop sees a simplex whose incenter has followed
+it, and is a fixed point only when it lies in a thin tube around the axis; a site after the stop sees a simplex that
+has fallen behind. The two costs balance at the exponent $\gamma$ of~\eqref{eq:gamma}, which is the same balance
+as for the polar mesh of Section~\ref{sec:mesh}.
+
+Throughout, $a>1$, $n\ge3$, the frame $(u_j,\beta_j)$ is the axial frame of Lemma~\ref{lem:axial} with $p_j=Au_j$,
+and constants depend only on $n$ and $a$ unless stated otherwise.
+
+\subsection{Sliding simplices}
+For $q\in\partial D$ let $t(q)$ be the outward unit normal of $\partial D$ at $q$. Where $\Pi_{t(q)^\perp}e\ne0$, put
+\[
+\mathcal T(q)=\frac{\Pi_{t(q)^\perp}e}{|\Pi_{t(q)^\perp}e|},
+\]
+the unit tangent vector at $q$ that points toward $e$, and let $\ell\mapsto\Gamma(q,\ell)$ be the arc-length
+parametrization of the curve $\partial D\cap\bigl(q+\operatorname{span}\{t(q),\mathcal T(q)\}\bigr)$ with $\Gamma(q,0)=q$
+and $\partial_\ell\Gamma(q,0)=\mathcal T(q)$. The plane contains the normal $t(q)$, so it meets $\partial D$
+transversally at $q$; by the implicit function theorem the curve and its arc-length parametrization depend smoothly on
+$(q,\ell)$ near $(p_j,0)$ for every $j\ge1$, where $|\Pi_{t_j^\perp}e|=\kappa>0$ by~\eqref{eq:axialnormal}.
+
+Put $A_\tau=A-\tau^2A^{-1}$, which is invertible by Lemma~\ref{lem:motions}(1). For $x\in\R^n$ and $0\le j\le n$ let
+$Q_j(x)=Aw/|w|$ with $w=u_j+(I-u_ju_j^T)A_\tau^{-1}x$, a point of $\partial D$, and define
+\begin{equation}\label{eq:slide}
+P_0(x,\varsigma)=Q_0(x),\qquad P_j(x,\varsigma)=\Gamma\bigl(Q_j(x),-L_c\varsigma\bigr)\quad(1\le j\le n).
+\end{equation}
+Let $S(x,\varsigma)$ be the simplex with vertices $P_0,\dots,P_n$, let $v(x,\varsigma)$, $s(x,\varsigma)$ be its incenter
+and inradius, $G_i(x,\varsigma)$ its facet opposite $P_i$ and $\nu_i(x,\varsigma)$ the inward unit normal of $G_i$.
+
+\begin{lemma}[sliding simplices]\label{lem:sliding}
+There are $r_0\in(0,1]$, $C_9\ge1$ and $c_\nu>0$ such that the maps~\eqref{eq:slide} are smooth on
+$\{|x|\le r_0,\ |\varsigma|\le r_0\}$ and there:
+\begin{enumerate}
+\item $P_j(x,\varsigma)\in\partial D$, $P_0$ does not depend on $\varsigma$, and $|\partial_\varsigma P_j|=L_c$ for
+$j\ge1$;
+\item $S(x,\varsigma)$ is a nondegenerate simplex in $D$, and
+\[
+|v-(x-\varsigma e)|\le C_9(|x|^2+\varsigma^2),\qquad \tau-C_9(|x|^2+\varsigma^2)\le s\le\tau,\qquad
+|\nu_i-u_i|\le C_9(|x|+|\varsigma|);
+\]
+\item for every $y\in\R^n$ and every $i$,
+\begin{equation}\label{eq:facetdist}
+\dist\bigl(y,G_i+rB\bigr)\ge\bigl[\nu_i\cdot(y-v)-(r-s)\bigr]_+ ;
+\end{equation}
+\item $\max_i\nu_i\cdot z\ge2c_\nu|z|$ for every $z\in\R^n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) holds by construction, since $\Gamma$ has unit speed in $\ell$.
+
+(2) The vertices of $S(0,0)$ are the $p_j$, so $S(x,\varsigma)$ is nondegenerate for small $|x|,|\varsigma|$, and
+$v$, $s$, $\nu_i$ are smooth functions of the vertices there. We compute the first derivatives at $(0,0)$. The
+derivative of $w/|w|$ at $w=u_j$ is $I-u_ju_j^T$, so the derivative of $P_j(\cdot,0)=Q_j$ in a direction $\xi$ is
+$A(I-u_ju_j^T)A_\tau^{-1}\xi$, for every $j$. By Lemma~\ref{lem:motions}(1), applied to $A_\tau^{-1}\xi$, these
+velocities give $\dot v=A_\tau A_\tau^{-1}\xi=\xi$ and $\dot s=0$. The derivative in $\varsigma$ is $0$ for $j=0$ and
+$-L_c\mathcal T(p_j)=-\kappa^{-2}\Pi_{t_j^\perp}e$ for $j\ge1$, the negative of the velocities in
+Lemma~\ref{lem:motions}(2); since the system~\eqref{eq:incenterderiv} is linear in the velocities, they give
+$\dot v=-e$ and $\dot s=0$. As $v(0,0)=0$ and $s(0,0)=\tau$, Taylor's theorem with the second derivatives bounded on
+a compact neighborhood gives the first two estimates except $s\le\tau$, which holds because $S\subset D$ and $\tau$ is
+the largest inradius of a simplex in $D$. The third holds because $\nu_i(0,0)=u_i$.
+
+(3) The facet $G_i$ lies in the hyperplane $\{z:\ \nu_i\cdot(z-v)=-s\}$, so $G_i+rB\subset\{z:\
+\nu_i\cdot(z-v)\le r-s\}$, and the distance from $y$ to this half-space is the right side of~\eqref{eq:facetdist}.
+
+(4) Let $z$ be a unit vector. As $\sum_i\beta_iu_i=0$ with all $\beta_i>0$, the numbers $u_i\cdot z$ are not all of
+one sign unless all vanish, and they do not all vanish because the $u_i$ span $\R^n$. By compactness of the unit
+sphere, $\max_iu_i\cdot z\ge4c_\nu$ for some $c_\nu\in(0,\frac14]$. By~(2), after decreasing $r_0$, $\max_i\nu_i\cdot z\ge
+2c_\nu$.
+\end{proof}
+
+\subsection{The random maps}\label{sec:randommaps}
+Fix $R\in(0,1]$ and put $\Lambda=R^\gamma$ as in Section~\ref{sec:mesh}. Let $\omega=C_{15}/H$ with a constant
+$C_{15}$ fixed in Lemma~\ref{lem:randomclass}, and put
+\[
+\Xi=R^2+|\eta|+\omega .
+\]
+We assume, until Proposition~\ref{prop:critlower}, that $R$ is small and that $\Xi\le C_\Xi R^2$ for a constant
+$C_\Xi\ge1$; all smallness conditions below may depend on $C_\Xi$, and nothing else does. The random data are
+$x$, uniform in $RB$; $U$, uniform on $[\Lambda,2\Lambda]$; and two vectors $\vartheta^{\rm in},\vartheta^{\rm out}\in
+[1,2]^{n+1}$ of independent uniform weights; all of them independent.
+
+For a site $y\in K$ put $\rho=|y-x|$, $\rho_e=e\cdot(y-x)$ and $y^\perp=\Pi_{e^\perp}(y-x)$, so that
+$\rho^2=\rho_e^2+|y^\perp|^2$. With constants $C_{10}\ge1$ and $c_{10}\in(0,1]$, $2C_{10}c_{10}<1$, put
+\[
+\Theta(\rho)=C_{10}\bigl(\Xi+\min\{\rho,c_{10}\}^2\bigr),\qquad \varsigma(y)=\min\bigl\{U,\ [\rho-\Theta(\rho)]_+\bigr\}.
+\]
+Since $0\le\Theta'\le2C_{10}c_{10}<1$, the function $\varsigma$ is $1$-Lipschitz, and $0\le\varsigma\le\min\{\rho,2\Lambda\}$.
+The site $y$ sees the simplex $S(x,\varsigma(y))$, whose incenter is close to $x-\varsigma(y)e$. Write
+\[
+G_i(y)=G_i(x,\varsigma(y)),\quad v_y=v(x,\varsigma(y)),\quad \mathcal E_i(y)=\dist\bigl(y,G_i(y)+rB\bigr),\quad
+\mathcal E_*(y)=\max_i\mathcal E_i(y).
+\]
+There are two sets of scores. The \emph{inner scores} are
+\[
+\mathcal S^{\rm in}_0=\max\bigl\{\mathcal E_0,\ C_{12}[\ell-C_{11}\Upsilon]_+\bigr\},\qquad \mathcal S^{\rm in}_j=\mathcal E_j\quad(j\ge1),
+\]
+where
+\[
+\ell=\bigl(|y^\perp|^2+(\rho_e)_+^2\bigr)^{1/2},\qquad \Upsilon=\bigl((\rho+\Xi)(\Xi+\rho^2)\bigr)^{1/2},
+\]
+and the \emph{outer scores} are $\mathcal S^{\rm out}_1=C_{13}\mathcal E_1$ and $\mathcal S^{\rm out}_j=\mathcal E_j$
+for $j\ne1$. Here $C_{11},C_{12},C_{13}\ge1$ are constants. The inner scores are used for $\rho<U$, the outer ones for
+$\rho>U$; write $\mathcal S_i$ for the scores in use and $\vartheta$ for the weights in use. Let $i$ be an index with
+the largest weighted score $\vartheta_i\mathcal S_i$, let $g\ge0$ be the difference between the largest and the
+second largest weighted score, and put
+\[
+\Omega(y)=\min\bigl\{1,\ g/\omega,\ |\rho-U|/\omega\bigr\},\qquad
+F(y)=\Omega(y)\bigl(G_i(y)+rB\bigr)+\bigl(1-\Omega(y)\bigr)K .
+\]
+If $\Omega(y)=0$, in particular if $\rho=U$ or two weighted scores tie, then $F(y)=K$ and the choice of $i$ does not
+matter. The constants are chosen in the order $C_{10}$, $C_{14}$ (in Lemma~\ref{lem:fixedprob}), $C_{11}\ge C_{14}$, $C_{12}$,
+$C_{13}$, then $c_{10}$ and the smallness of $R$; we assume $4\Lambda\le\min\{r_0,c_{10}\}$ and
+$R\le r_0$, so that Lemma~\ref{lem:sliding} applies to every $S(x,\varsigma(y))$.
+
+\begin{lemma}\label{lem:randomclass}
+There are $C_{15}$ and $H_0$ such that for $H\ge H_0$ every realization of $F$ lies in $\cF_H(D,r,L_c)$.
+\end{lemma}
+
+\begin{proof}
+Each value is a nonempty compact convex subset of $K$, since $G_i(y)\subset D$.
+
+\emph{Centers.} Let $y_1,\dots,y_k\in K$, $k\le n$, and let $i_l$ be the index used at $y_l$. Some
+$j\in\{0,\dots,n\}$ differs from every $i_l$. Put $c_l=P_j(x,\varsigma(y_l))$. This point is a vertex of $G_{i_l}(y_l)$
+and lies in $D$, so $c_l+rB$ lies in $G_{i_l}(y_l)+rB$ and in $K$, hence in their convex combination $F(y_l)$. By
+Lemma~\ref{lem:sliding}(1), $|c_l-c_{l'}|\le L_c|\varsigma(y_l)-\varsigma(y_{l'})|\le L_c|y_l-y_{l'}|$.
+
+\emph{Hausdorff modulus.} For compact convex sets the Hausdorff distance is the largest difference of support
+functions $h_X(\theta)=\max_{z\in X}\theta\cdot z$ over unit vectors $\theta$. Since $h$ of a convex combination is
+the same combination of the $h$'s,
+\begin{equation}\label{eq:hconvex}
+\dH\bigl(\lambda X+(1-\lambda)K,\ \lambda'X'+(1-\lambda')K\bigr)\le\lambda\,\dH(X,X')+|\lambda-\lambda'|\,\dH(X',K).
+\end{equation}
+The facets $G_i(y)$ and $G_i(y')$ are convex hulls of vertices that move by at most $L_c|y-y'|$, so
+$\dH(G_i(y)+rB,G_i(y')+rB)\le L_c|y-y'|$, and $\mathcal E_i$ is $(1+L_c)$-Lipschitz. The functions $\ell$ and
+$\Upsilon$ are Lipschitz with constants depending only on $\diam K$: $\ell$ is $1$-Lipschitz, and
+$\Upsilon'(\rho)=\frac12\sqrt{(\Xi+\rho^2)/(\rho+\Xi)}+\rho\sqrt{(\rho+\Xi)/(\Xi+\rho^2)}\le\frac12\sqrt{1+\rho}+
+\sqrt{\rho+\Xi}$. So each weighted score is Lipschitz on all of $K$ with a constant $C'$ independent of $H$, $\eta$ and
+$R$, and so are the largest and the second largest of them; hence $g$ is $2C'$-Lipschitz within one set of scores.
+Let $y,y'\in K$ with $|y-y'|=\delta$.
+
+If the same set of scores and the same index $i$ are used at $y$ and $y'$, then~\eqref{eq:hconvex} gives
+$\dH(F(y),F(y'))\le L_c\delta+|\Omega(y)-\Omega(y')|\diam K\le(L_c+(2C'+1)\diam K/\omega)\delta$.
+
+If the same set of scores is used with different indices $i$ at $y$ and $i'$ at $y'$, then
+$g(y)\le\vartheta_i\mathcal S_i(y)-\vartheta_{i'}\mathcal S_{i'}(y)\le\vartheta_i\mathcal S_i(y)-\vartheta_i\mathcal S_i(y')
++\vartheta_{i'}\mathcal S_{i'}(y')-\vartheta_{i'}\mathcal S_{i'}(y)\le2C'\delta$, and likewise $g(y')\le2C'\delta$. So
+$\Omega(y),\Omega(y')\le2C'\delta/\omega$, and by~\eqref{eq:hconvex} with $X'=X$ each of $F(y),F(y')$ is within
+$\Omega\diam K$ of $K$; hence $\dH(F(y),F(y'))\le4C'\diam K\,\delta/\omega$.
+
+If $\rho<U<\rho'$, then $|\rho-U|+|\rho'-U|=|\rho-\rho'|\le\delta$, so $\Omega(y)+\Omega(y')\le\delta/\omega$ and
+$\dH(F(y),F(y'))\le\diam K\,\delta/\omega$. The case $\rho=U$ is included in the others.
+
+In all cases $\dH(F(y),F(y'))\le(L_c+C''H/C_{15})\delta$ with $C''=(4C'+1)\diam K$. Take
+$C_{15}=2C''$ and $H_0=2L_c$.
+\end{proof}
+
+\subsection{The probability of a fixed point}
+\begin{lemma}[gaps]\label{lem:gap}
+Condition on $x$ and $U$, and let $y$ be a site with $|\rho-U|\ge\omega$ and $\mathcal E_*(y)>0$. Then
+\[
+\Pr(y\in\Fix F\mid x,U)\le\Pr(g<\omega\mid x,U)\le\frac{2(n+1)\omega}{\mathcal E_*(y)}
+\]
+provided that every positive score $\mathcal S_i(y)>0$ implies $\mathcal E_i(y)>0$.
+\end{lemma}
+
+\begin{proof}
+If $g\ge\omega$, then $\Omega(y)=1$ and $F(y)=G_i(y)+rB$, where $i$ has the largest weighted score. The scores
+satisfy $\max_k\mathcal S_k\ge\mathcal E_*>0$, so $\mathcal S_i>0$, hence $\mathcal E_i(y)>0$ and $y\notin F(y)$. This
+gives the first inequality. For the second, write $\mathcal S_*=\max_k\mathcal S_k\ge\mathcal E_*$. If $i$ has the
+largest weighted score, then $2\mathcal S_i\ge\vartheta_i\mathcal S_i\ge\mathcal S_*$. Fix $i$ with $\mathcal
+S_i\ge\mathcal S_*/2$ and condition on the other weights; $i$ wins with gap less than $\omega$ only if
+$\vartheta_i\mathcal S_i$ lies in an interval of length $\omega$, and $\vartheta_i\mathcal S_i$ has density at most
+$1/\mathcal S_i\le2/\mathcal S_*$. Summing over the $n+1$ indices gives the bound.
+\end{proof}
+
+We use the notation $Y=y-v_y$ and $Y_0=y-x+\varsigma(y)e$, so that by Lemma~\ref{lem:sliding}(2) and $|x|\le R$,
+$\varsigma\le\rho$,
+\begin{equation}\label{eq:YY0}
+|Y-Y_0|\le C_9(R^2+\varsigma^2)\le C_9\Theta_1,\qquad \Theta_1=\Xi+\min\{\rho,c_{10}\}^2,\qquad \Theta=C_{10}\Theta_1,
+\end{equation}
+because $\varsigma\le\min\{\rho,2\Lambda\}\le\min\{\rho,c_{10}\}$. Also $r-s=\eta+(\tau-s)$ with $0\le\tau-s\le
+C_9(R^2+\varsigma^2)$, and $|\eta|\le\Xi\le\Theta_1$. By Lemma~\ref{lem:sliding}(3)--(4) and $2c_\nu\le\frac12$, for
+every site
+\begin{equation}\label{eq:Elow}
+\mathcal E_*(y)\ge2c_\nu|Y|-\eta-(\tau-s)\ge2c_\nu|Y_0|-\eta-2C_9(R^2+\varsigma^2)\ge2c_\nu|Y_0|-3C_9\Theta_1 .
+\end{equation}
+
+\begin{lemma}\label{lem:fixedprob}
+There are $C_{14}$ and $C$ such that every site $y\in K$ satisfies
+\[
+\Pr(y\in\Fix F)\le C\Bigl(\Pr\bigl(\rho<C_{14}\Xi\bigr)+\frac\omega\Lambda\Bigr)\le C\Bigl(R^n+\frac\omega\Lambda\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+The event $\rho<C_{14}\Xi$ has probability at most $(C_{14}\Xi/R)^n\le(C_{14}C_\Xi R)^n$, since $x$ is uniform in
+$RB$. The event $|\rho-U|<\omega$ has probability at most $\omega/\Lambda$, since $U$ has density $1/\Lambda$. On the
+remaining event we use Lemma~\ref{lem:gap}, conditioning on $x$ and $U$. Recall $C_9$ and $c_\nu$ from
+Lemma~\ref{lem:sliding}. We take $C_{10}\ge\max\{3C_9/c_\nu,\ 1+2C_9\}$, so that by~\eqref{eq:Elow}
+\begin{equation}\label{eq:EY0}
+\mathcal E_*(y)\ge c_\nu|Y_0|\qquad\text{whenever }|Y_0|\ge\Theta .
+\end{equation}
+
+\emph{Before the stop: $C_{14}\Xi\le\rho<U$.} Then $\rho\le2\Lambda\le c_{10}$, so $\Theta_1=\Xi+\rho^2$, and
+$\Theta\le C_{10}(\rho/C_{14}+2\Lambda\rho)\le\rho/4$ if $C_{14}\ge8C_{10}$ and $\Lambda$ is small. Hence
+$\varsigma=\rho-\Theta$. Then $|Y_0|\ge\rho-\varsigma=\Theta$, and $|Y_0|\ge|y^\perp|$ because the component of $Y_0$
+orthogonal to $e$ is $y^\perp$. By~\eqref{eq:EY0}, $\mathcal E_*\ge\frac{c_\nu}2(|y^\perp|+\Theta)$.
+
+The artificial score is harmless: if $\ell>C_{11}\Upsilon$, then $\mathcal E_0(y)>0$. Indeed,
+$e\cdot Y_0=\rho_e+\rho-\Theta$, and $\rho+\rho_e\ge\ell^2/(2\rho)$: if $\rho_e\ge0$ then $\ell=\rho$, and if
+$\rho_e<0$ then $\rho+\rho_e=|y^\perp|^2/(\rho-\rho_e)\ge|y^\perp|^2/(2\rho)$. Also $|Y_0|\le2|y^\perp|+\rho+\rho_e+\Theta
+\le2\ell+\Theta$ when $\rho_e<0$, using $\rho+\rho_e\le|y^\perp|$, and $|Y_0|\le2\rho=2\ell$ when $\rho_e\ge0$. Here
+$\Upsilon^2=(\rho+\Xi)\Theta_1$ and $\Theta_1=\Xi+\rho^2\le\Xi+\rho$, since $\rho\le1$; hence $\Theta_1^2\le\Upsilon^2$, so $\Theta\le C_{10}\ell$
+and $|Y_0|\le3C_{10}\ell$. By~\eqref{eq:facetdist}, \eqref{eq:YY0} and $|\nu_0-e|\le C_9(R+\rho)$,
+\[
+\mathcal E_0(y)\ge e\cdot Y_0-|\nu_0-e|\,|Y_0|-|Y-Y_0|-(r-s)\ge\frac{\ell^2}{2\rho}-3C_9C_{10}(R+\rho)\ell-(C_{10}+3C_9)\Theta_1 .
+\]
+Now $\Upsilon^2\ge\rho(R^2+\rho^2)\ge\rho(R+\rho)^2/2$, so $\rho(R+\rho)\le\sqrt{2\rho}\,\Upsilon\le\sqrt2\,\ell/C_{11}$,
+and $\rho\Theta_1\le\Upsilon^2\le\ell^2/C_{11}^2$. Hence the right side is at least
+$\frac{\ell^2}{2\rho}\bigl(1-\frac{6\sqrt2C_9C_{10}}{C_{11}}-\frac{2(C_{10}+3C_9)}{C_{11}^2}\bigr)>0$ for $C_{11}$ large.
+With Lemma~\ref{lem:sliding}(3) for the real facets, every positive inner score has $\mathcal E_i>0$, and
+Lemma~\ref{lem:gap} applies.
+
+\emph{The artificial facet wins far from the axis.} Suppose $\ell\ge2C_{11}\Upsilon$. Then $\mathcal S^{\rm in}_0\ge
+C_{12}\ell/2$. Every $\mathcal E_i\le|Y|+|\eta|\le|Y_0|+(C_9+1)\Theta_1\le(4C_{10}+C_9)\ell$, so for $C_{12}$ large the
+weighted score of index $0$ exceeds every other by at least $\ell\ge2C_{11}\Xi\ge\omega$. Then $\Omega(y)=1$ (as
+$|\rho-U|\ge\omega$), the fiber is $G_0(y)+rB$, and $\mathcal E_0(y)>0$; so $y$ is not a fixed point.
+
+\emph{Near the axis.} Otherwise $|y^\perp|\le\ell<2C_{11}\Upsilon$, and $\Upsilon^2\le(2\Lambda+C_\Xi R^2)(C_\Xi
+R^2+4\Lambda^2)\le C\Lambda^3$, because $R\le\Lambda$. By Lemma~\ref{lem:gap},
+$\Pr(y\in\Fix F\mid x,U)\le C\omega/|y^\perp|$. The component of $x$ orthogonal to $e$ has density at most
+$C/R^{n-1}$ on $e^\perp$, by slicing the ball $RB$ along $e$. Since $y^\perp$ is $\Pi_{e^\perp}y$ minus that component,
+the contribution of this case is at most
+\[
+\frac{C\omega}{R^{n-1}}\int_{\{z\in e^\perp:\ |z|\le C\Lambda^{3/2}\}}\frac{dz}{|z|}
+=\frac{C'\omega}{R^{n-1}}\int_0^{C\Lambda^{3/2}}t^{n-3}\,dt=\frac{C''\omega\,\Lambda^{3(n-2)/2}}{R^{n-1}}
+=\frac{C''\omega}{\Lambda},
+\]
+using $n\ge3$ and, in the last step, $\frac32\gamma(n-2)-(n-1)=-\gamma$, which is~\eqref{eq:gamma}.
+
+\emph{Far after the stop: $\rho\ge4\Lambda$.} Then $|Y_0|\ge\rho-\varsigma\ge\rho-2\Lambda\ge\rho/2$, and
+$\varsigma\le2\Lambda$. By the middle inequality of~\eqref{eq:Elow}, $\mathcal E_*\ge c_\nu\rho-|\eta|-2C_9(R^2+4\Lambda^2)
+\ge4c_\nu\Lambda-C\Lambda^2\ge c_\nu\Lambda$ for small $\Lambda$, since $|\eta|\le C_\Xi R^2\le C_\Xi\Lambda^2$. Every positive outer score has $\mathcal E_i>0$, so Lemma~\ref{lem:gap} gives at most $C\omega/\Lambda$.
+
+\emph{Just after the stop: $U<\rho<4\Lambda$.} Now $\Theta_1=\Xi+\rho^2\le C\Lambda^2$, so $\Theta\le\rho/2$ for small
+$\Lambda$, and $\varsigma=\min\{U,\rho-\Theta\}$. Hence $|Y_0|\ge\rho-\varsigma\ge\Theta$, and~\eqref{eq:EY0} gives
+$\mathcal E_*\ge c_\nu|Y_0|\ge\frac{c_\nu}2(|y^\perp|+\Theta)$. If $\rho_e\ge0$, then
+$|Y_0|^2=\rho^2+2\varsigma\rho_e+\varsigma^2\ge\rho^2$, so $\mathcal E_*\ge c_\nu\Lambda$ and Lemma~\ref{lem:gap} gives
+at most $C\omega/\Lambda$. Let $\rho_e<0$ and put $q=\rho-U>0$ and $V=|y^\perp|+\Theta$.
+
+If $q\ge C_{13}V$, then $\rho-\Theta\ge U$, so $\varsigma=U$ and
+\[
+Y_0=-q\,e+(\rho+\rho_e)e+y^\perp,\qquad 0\le\rho+\rho_e\le|y^\perp|\le q/C_{13}.
+\]
+As $u_1\cdot(-e)=h$ by~\eqref{eq:axial}, Lemma~\ref{lem:sliding} and~\eqref{eq:YY0} give
+\[
+\mathcal E_1(y)\ge u_1\cdot Y_0-|\nu_1-u_1|\,|Y|-|Y-Y_0|-(r-s)\ge hq-\frac{2q}{C_{13}}-9C_9\Lambda q-(1+2C_9)\Theta_1
+\ge\frac h2q,
+\]
+because $|Y|\le|Y_0|+C_9\Theta_1\le3q$, $|\nu_1-u_1|\le C_9(R+\varsigma)\le3C_9\Lambda$, and
+$(1+2C_9)\Theta_1\le C_{10}\Theta_1=\Theta\le V\le q/C_{13}$; take $C_{13}\ge18/h$ and $\Lambda$ small. Every
+$\mathcal E_j\le|Y|+|\eta|\le4q$, since $\dist(v_y,G_j+rB)=[s-r]_+\le|\eta|$. As $C_{13}h/2\ge9$, the weighted outer
+score of index $1$ exceeds every other by at least $q\ge\omega$, so the fiber is $G_1(y)+rB$ and $y\notin F(y)$.
+
+If $0<q<C_{13}V$, then $U$ lies in an interval of length $C_{13}V$ determined by $x$ and $y$, which has probability at
+most $C_{13}V/\Lambda$, and on it $\mathcal E_*\ge\frac{c_\nu}2V$. Averaging Lemma~\ref{lem:gap} over $U$ gives at
+most
+\[
+\min\Bigl\{1,\frac{C_{13}V}{\Lambda}\Bigr\}\min\Bigl\{1,\frac{4(n+1)\omega}{c_\nu V}\Bigr\}\le\frac{4(n+1)C_{13}}{c_\nu}\,
+\frac\omega\Lambda .
+\]
+The cases cover every site, which proves the lemma.
+\end{proof}
+
+The last bound is where stopping at a random radius matters: for a fixed stop, sites just after it along the axis
+would see a facet at distance of order $q$ and contribute $\int\omega\,dq/q$, a logarithm.
+
+\subsection{The lower bound}
+The next lemma is the union bound of~\cite[Section~6]{BallRates}.
+
+\begin{lemma}[transcripts]\label{lem:transcript}
+Let $\mathcal F$ be a probability distribution on $\cF_H(D,r,L)$ such that $\Pr(y\in\Fix F)\le\pi$ for every $y\in K$.
+Then $N_p(D,r,L,H)+1\ge p/\pi$.
+\end{lemma}
+
+\begin{proof}
+Let a deterministic algorithm ask $q$ questions. Follow it as if every answer were ``no'': it asks $q$ fixed sites and
+outputs a fixed site, $q+1$ sites in all. On a map where it succeeds, the first of these sites at which the true answer
+differs from ``no'', or else the output, is a fixed point. So it succeeds with probability at most $(q+1)\pi$ when $F$ is
+drawn from $\mathcal F$. A randomized algorithm is a mixture of deterministic ones, so the same bound holds for it
+(the easy half of Yao's principle~\cite{Yao}). If
+it succeeds with probability at least $p$ for every $F$ in the class, then $p\le(q+1)\pi$.
+\end{proof}
+
+\begin{proposition}[lower bound at the critical speed]\label{prop:critlower}
+Let $n\ge3$, $a>1$ and $p\in(0,1]$. There are $c,\eta_0>0$ and $H_0$, depending only on $n$, $a$ and $p$, such that for
+$H\ge H_0$
+\[
+N_p(\eta,L_c,H)+1\ge
+\begin{cases}
+c\min\bigl\{\eta^{-n/2},\ H^{n/(n+\gamma)}\bigr\}, & 0<\eta\le\eta_0,\\
+cH^{n/(n+\gamma)}, & \eta=0,\\
+c\bigl(H^{n/(n+\gamma)}+H\zeta^{\gamma/2}\bigr), & 0<\zeta\le\eta_0 .
+\end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+By Lemmas~\ref{lem:randomclass}, \ref{lem:fixedprob} and~\ref{lem:transcript}, $N_p+1\ge p/(C(R^n+\omega/\Lambda))$
+whenever $R$ is small and $\Xi\le C_\Xi R^2$. Recall $\omega=C_{15}/H$ and $\omega/\Lambda=\omega R^{-\gamma}$.
+
+If $\eta\ge0$, or if $0<\zeta\le\omega^{2/(n+\gamma)}$, take $R=\max\{\sqrt{\max\{\eta,0\}},\
+\omega^{1/(n+\gamma)}\}$. Then $\Xi\le3R^2$, and $\omega\le R^{n+\gamma}$ gives $\omega/\Lambda\le R^n$, so
+$N_p+1\ge cR^{-n}=c\min\{\eta^{-n/2},(H/C_{15})^{n/(n+\gamma)}\}$, with $\eta^{-n/2}$ read as $\infty$ for $\eta\le0$.
+This is the first two cases, and the third when $\zeta\le\omega^{2/(n+\gamma)}$, since then
+$H\zeta^{\gamma/2}\le H\omega^{\gamma/(n+\gamma)}\le CH^{n/(n+\gamma)}$.
+
+If $\zeta>\omega^{2/(n+\gamma)}$, take $R=c_0\sqrt\zeta$ with a small constant $c_0$, so that
+$\Xi\le(2+c_0^{-2})R^2$; this uses $\omega<\zeta^{(n+\gamma)/2}\le c_0^2\zeta=R^2$, which holds once $\zeta$ is small.
+The proof of Lemma~\ref{lem:fixedprob} applies with this $C_\Xi$. The constants $C_9$,
+$C_{10}$, $C_{14}$ and $C_{11}$ do not depend on $c_0$, because $\Theta_1$ already contains $|\eta|$ and $R^2$. We
+improve the bound on the event $\rho<C_{14}\Xi$. There $\varsigma\le\rho<C_{14}\Xi\le C\zeta$, and the first inequality
+of~\eqref{eq:Elow} gives $\mathcal E_*(y)\ge\zeta-C_9(R^2+\varsigma^2)\ge\zeta-C_9c_0^2\zeta-C\zeta^2\ge\zeta/2$, after
+choosing $c_0$ and then $\eta_0$ small. The artificial score vanishes there, since $\ell\le\rho<C_{14}\Xi\le
+C_{11}\Upsilon$, so every positive inner score has $\mathcal E_i>0$, and this event contributes at most
+$(C\Xi/R)^n\cdot C\omega/\zeta\le C\omega$. The other events contribute $C\omega/\Lambda=C\omega(c_0\sqrt\zeta)^{-\gamma}$.
+Hence $N_p+1\ge cH\zeta^{\gamma/2}$, and on this range $H\zeta^{\gamma/2}\ge H\omega^{\gamma/(n+\gamma)}=
+cH^{n/(n+\gamma)}$.
+
+In each case $R\to0$ as $H\to\infty$ and $|\eta|\to0$, so the smallness conditions hold for $H\ge H_0$ and
+$|\eta|\le\eta_0$.
+\end{proof}
+
+\section{Speeds below and above the critical speed}\label{sec:offcritical}
+
+This section treats $L\ne L_c$. Below the critical speed the term $-(L/L_c)d$ of Theorem~\ref{thm:support}
+leaves a margin of order $d$, so no polar mesh is needed: a star of rays from the center finds a fixed point, and the
+exponent is $n/(n+1)$, as on the ball. The matching lower bound comes from the maps of Section~\ref{sec:stopped}
+with the simplex held still. Above the critical speed we record the two bounds that follow from what is already
+proved.
+
+\subsection{The upper bound below the critical speed}
+
+\begin{proposition}[upper bound below the critical speed]\label{prop:slowupper}
+Let $n\ge3$, $a>1$ and $0\le L_*<L_c$. There are $C,\zeta_0>0$, depending only on $n$, $a$ and $L_*$, such that for
+$0\le L\le L_*$ and $H\ge1$,
+\[
+N_1(\eta,L,H)+1\le
+\begin{cases}
+C\min\bigl\{\eta^{-n/2},\,H^{n/(n+1)}\bigr\},&0<\eta\le1,\\
+CH^{n/(n+1)},&\eta=0,\\
+C\bigl(H^{n/(n+1)}+H\sqrt\zeta\bigr),&0<\zeta\le\zeta_0 .
+\end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+Put $L_1=\max\{L_*,L_c/2\}$ and $\Delta=1-L_1/L_c\in(0,\frac12]$. A map of $\cF_H(D,r,L)$ with $L\le L_*$ lies in
+$\cF_H(D,r,L_1)$, so it suffices to find lists for $L=L_1$. For $0<\eta\le1$, Proposition~\ref{prop:etalist} gives a
+list of at most $C\eta^{-n/2}$ points. It remains to give, for every $\eta\ge-\zeta_0$, a list of at most
+$C(H^{n/(n+1)}+H\sqrt\zeta)$ points.
+
+\emph{Constants.} Let $\delta_1,\xi_0,C_8$ be the constants $\delta,\xi_0,C$ of Theorem~\ref{thm:support} with
+$C_1=1$. Put
+\[
+\epsilon=\min\Bigl\{\xi_0,\ \frac\tau{4a},\ \frac\Delta8\Bigr\},\qquad Z=\frac8\Delta ,
+\]
+and let $\delta_2,d_0$ be the constants of Corollary~\ref{cor:onecap} for this $\epsilon$ and $L=L_1$. Let $\Sigma$
+be an $\epsilon$-net of the unit sphere chosen inside it; by the counting remark of Section~\ref{sec:grids} it has at
+most $C_n(1/\epsilon+1)^n$ points. Choose $R_3\in(0,1]$ so small that
+\[
+(Z+1)R_3\le\min\{\delta_1,\ \delta_2,\ 1\},\qquad R_3^2\le\delta_2,\qquad \bigl(C_8(Z+2)+1\bigr)R_3\le1 .
+\]
+Each condition also holds with any $R\in(0,R_3]$ in place of $R_3$. Put $C_0=\sqrt{2/c_D}$, $\zeta_0=(R_3/C_0)^2$ and
+$H_0=R_3^{-(n+1)}$.
+
+\emph{The list.} Let $\eta\ge-\zeta_0$ and $H\ge1$. Put $\tilde H=\max\{H,H_0\}$ and
+\[
+R=\max\bigl\{\tilde H^{-1/(n+1)},\ C_0\sqrt\zeta\bigr\}\le R_3 .
+\]
+Let $m$ be the least integer with $m\ge ZR(1+\tilde H)/d_0$. The \emph{star} is the set
+\[
+\mathcal M=\Bigl\{\frac kmZR\,\theta:\ \theta\in\Sigma,\ 0\le k\le m\Bigr\},
+\]
+and the list is $Q=\mathcal G_R\cup\mathcal M$, with the grid $\mathcal G_R$ of Section~\ref{sec:grids} for
+$L=L_1$. Since $m\le ZR(1+\tilde H)/d_0+1$,
+\[
+|Q|\le CR^{-n}+|\Sigma|(m+1)\le C\bigl(R^{-n}+1+\tilde HR\bigr).
+\]
+As in the proof of Proposition~\ref{prop:critupper}, $R^{-n}\le\tilde H^{n/(n+1)}$, and $\tilde HR$ is
+$\tilde H^{n/(n+1)}$ or $C_0\tilde H\sqrt\zeta$; with $\tilde H\le H_0H$ this gives
+$|Q|\le C(H^{n/(n+1)}+H\sqrt\zeta)$.
+
+\emph{The list succeeds.} Let $F\in\cF_H(D,r,L_1)$, so also $F\in\cF_{\tilde H}(D,r,L_1)$, and suppose that no point
+of $Q$ is fixed. As $\zeta\le c_DR^2/2$, Lemma~\ref{lem:grid} gives $|v|<R$, $\tau-s<R^2$ and $|\eta|<R^2$, so
+\eqref{eq:standing} holds with $C_1=1$, and $|\eta|\le\delta_2$ and $s\ge\tau-\delta_2$. The points of $\mathcal M$
+lie in $ZR\,B\subset B\subset D$, hence in $K$, and $|y|\le ZR\le\delta_2$ for each of them. List them by walking out
+along the first ray from $0$ to its end, back to $0$, and then out and back along each of the remaining rays in turn. Consecutive points of
+this walk are equal or at distance $ZR/m\le d_0/(1+\tilde H)$. Corollary~\ref{cor:onecap} gives an index $i$ such
+that every negative normal $w$ at every point of $\mathcal M$ satisfies $|w-u_i|<\epsilon$.
+
+Choose $\theta\in\Sigma$ with $|\theta+u_i|\le\epsilon$, and let $y=ZR\,\theta$, the end of that ray. Let $w$ be a
+negative normal at $y$. For unit vectors $w\cdot\theta=-1+|w+\theta|^2/2$, and $|w+\theta|\le|w-u_i|+|u_i+\theta|\le
+2\epsilon\le1$, so $w\cdot\theta\le-1+2\epsilon^2\le-1+\epsilon$ and
+\[
+w\cdot(y-v)=ZR\,w\cdot\theta-w\cdot v\le-(1-\epsilon)ZR+R .
+\]
+On the other hand $d=|y-v|$ satisfies $(Z-1)R\le d\le(Z+1)R$, so $R\le d\le\delta_1$, and
+Theorem~\ref{thm:support} applies with $L=L_1$. We drop its three nonnegative gain terms and use
+$r-s\ge\eta\ge-\zeta\ge-R^2$:
+\[
+w\cdot(y-v)>-R^2-(1-\Delta)(Z+1)R-C_8\bigl(R^2+(Z+1)R^2\bigr).
+\]
+Comparing the two bounds and dividing by $R$,
+\[
+(1-\epsilon)Z<(1-\Delta)(Z+1)+1+\bigl(C_8(Z+2)+1\bigr)R\le(1-\Delta)Z+3 .
+\]
+But $\epsilon\le\Delta/8$ and $\Delta Z=8$, so $(1-\epsilon)Z-(1-\Delta)Z=(\Delta-\epsilon)Z\ge7$. This is a
+contradiction, so $Q$ contains a fixed point of $F$.
+\end{proof}
+
+The star is the list of~\cite[Proposition~5.4]{BallRates}; what is new is the input, Theorem~\ref{thm:support}, which
+controls the negative normal on the spheroid. The proof uses only the term $-(L/L_c)d$ of~\eqref{eq:support}; at
+$L=L_c$ this term no longer beats the trivial bound $w\cdot(y-v)\ge-d$, and the gain terms must be used instead.
+
+\subsection{The lower bound below the critical speed}
+The maps of Section~\ref{sec:stopped} with the simplex held still have center speed $0$; they are the fixed-facet maps of~\cite[Section~6.3]{BallRates}, built
+on the simplices of Lemma~\ref{lem:sliding}. Fix $R\in(0,1]$ and keep
+the notation of Section~\ref{sec:randommaps} with $\varsigma\equiv0$: the random data are $x$, uniform in $RB$,
+and $\vartheta\in[1,2]^{n+1}$ with independent uniform entries, $\Xi=R^2+|\eta|+\omega$ with $\omega=C_{15}/H$, and
+\[
+G_i(y)=G_i(x,0),\qquad \mathcal E_i(y)=\dist\bigl(y,G_i(x,0)+rB\bigr),\qquad \mathcal S_i=\mathcal E_i\quad(0\le i\le n).
+\]
+With $i$, $g$ and $\Omega(y)=\min\{1,g/\omega\}$ formed from the weighted scores $\vartheta_i\mathcal S_i$ as
+before, put $F^0(y)=\Omega(y)\bigl(G_i(y)+rB\bigr)+(1-\Omega(y))K$.
+
+\begin{lemma}\label{lem:stillclass}
+With $C_{15}$ and $H_0$ as in Lemma~\ref{lem:randomclass}, for $H\ge H_0$ and $R\le r_0$ every realization of $F^0$ lies in
+$\cF_H(D,r,0)$, and hence in $\cF_H(D,r,L)$ for every $L\ge0$.
+\end{lemma}
+
+\begin{proof}
+This is the proof of Lemma~\ref{lem:randomclass} with $\varsigma$ constant and one set of scores. In the part on
+centers the points $c_l=P_j(x,0)$ do not depend on $l$, so the center speed is $0$. In the part on the Hausdorff
+modulus only the first two cases occur.
+\end{proof}
+
+\begin{proposition}[lower bound below the critical speed]\label{prop:slowlower}
+Let $n\ge3$, $a>1$ and $p\in(0,1]$. There are $c,\eta_0>0$ and $H_0$, depending only on $n$, $a$ and $p$, such that
+for every $L\ge0$ and $H\ge H_0$
+\[
+N_p(\eta,L,H)+1\ge
+\begin{cases}
+c\min\bigl\{\eta^{-n/2},\ H^{n/(n+1)}\bigr\},&0<\eta\le\eta_0,\\
+cH^{n/(n+1)},&\eta=0,\\
+c\bigl(H^{n/(n+1)}+H\sqrt\zeta\bigr),&0<\zeta\le\eta_0 .
+\end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+By Lemmas~\ref{lem:stillclass} and~\ref{lem:transcript} it suffices to bound $\Pr(y\in\Fix F^0)$ for every site
+$y\in K$. Let $\rho=|y-x|$ and $Y_0=y-x$. As in~\eqref{eq:YY0} and~\eqref{eq:Elow}, with $\varsigma=0$,
+\[
+\mathcal E_*(y)\ge2c_\nu\rho-|\eta|-2C_9R^2\ge2c_\nu\rho-C'\Xi ,\qquad C'=1+2C_9 .
+\]
+On the event $\rho\ge C'\Xi/c_\nu$ this gives $\mathcal E_*(y)\ge c_\nu\rho$. Every score is one of the
+$\mathcal E_j$, so the proof of Lemma~\ref{lem:gap} applies there, with $\Omega=\min\{1,g/\omega\}$ in place of the
+factor that involves $U$, and gives $\Pr(y\in\Fix F^0\mid x)\le2(n+1)\omega/(c_\nu\rho)$.
+Since $x$ is uniform in $RB$ and $n\ge2$, the expected value of $\min\{1,1/\rho\}$ is at most $C/R$. The event
+$\rho<C'\Xi/c_\nu$ has probability at most $(C'\Xi/(c_\nu R))^n$. Hence
+\begin{equation}\label{eq:stillprob}
+\Pr(y\in\Fix F^0)\le C\Bigl(\Bigl(\frac\Xi R\Bigr)^n+\frac\omega R\Bigr).
+\end{equation}
+
+If $\eta\ge0$, or if $0<\zeta\le\omega^{2/(n+1)}$, take $R=\max\{\sqrt{\max\{\eta,0\}},\ \omega^{1/(n+1)}\}$. Then
+$\Xi\le3R^2$ and $\omega\le R^{n+1}$, so~\eqref{eq:stillprob} is at most $CR^n$, and
+$N_p+1\ge cR^{-n}=c\min\{\eta^{-n/2},(H/C_{15})^{n/(n+1)}\}$, with $\eta^{-n/2}$ read as $\infty$ for $\eta\le0$.
+In the third case this is the claim when $\zeta\le\omega^{2/(n+1)}$, since then $H\sqrt\zeta\le CH^{n/(n+1)}$.
+
+If $\zeta>\omega^{2/(n+1)}$, take $R=c_0\sqrt\zeta$ with a small constant $c_0$. On the event $\rho<C'\Xi/c_\nu$ we
+use instead the first inequality of~\eqref{eq:Elow}, $\mathcal E_*(y)\ge\zeta-2C_9R^2\ge\zeta/2$ for $c_0$ small,
+so that this event contributes at most $(C\Xi/R)^n\cdot C\omega/\zeta\le C\omega/R$. The other event contributes
+$C\omega/R$ as before. Hence $N_p+1\ge cR/\omega=cH\sqrt\zeta$, and on this range
+$H\sqrt\zeta\ge H\omega^{1/(n+1)}=cH^{n/(n+1)}$.
+
+In each case $R\to0$ as $H\to\infty$ and $|\eta|\to0$, so the condition $R\le r_0$ of Lemma~\ref{lem:stillclass}
+holds for $H\ge H_0$ and $|\eta|\le\eta_0$.
+\end{proof}
+
+\subsection{Speeds above the critical speed}\label{sec:fast}
+The classes grow with $L$, so for $L\ge L_c$ the lower bound of Proposition~\ref{prop:critlower} holds. The upper
+bound $C(1+H)$ holds for every convex body and every speed~\cite[Theorem~1.5]{BallRates}, with one list for all
+$r\ge r_1>0$. Together, for $L>L_c$, $\eta=0$ and $H\ge H_0$,
+\[
+cH^{n/(n+\gamma)}\le N_p(0,L,H)+1\le N_1(0,L,H)+1\le C(1+H),
+\]
+with $c$ depending on $n$, $a$ and $p$, and $C$ on $n$, $a$ and $L$. On the ball the order above the critical speed
+is $H$~\cite[Theorem~1.7]{BallRates}.
+
+\subsection{Proof of Theorems~\ref{thm:A} and~\ref{thm:B}}\label{sec:assembly}
+All upper bounds above are for $N_1$, and $N_p\le N_1$ for $p\in(0,1]$, so they bound $N_p$ as well.
+
+\emph{Theorem~\ref{thm:A}.} Let $c$, $\eta_0$ and $H_0$ be the constants of Proposition~\ref{prop:critlower} and $C$,
+$\zeta_0$ those of Proposition~\ref{prop:critupper}, and replace $\eta_0$ by $\min\{\eta_0,\zeta_0,1\}$ and $H_0$ by
+$\max\{H_0,1\}$. For $H\ge H_0$ both propositions apply in each of their three cases, and they give parts (1)
+and~(2) of Theorem~\ref{thm:A}; the case $\eta=0$ belongs to part~(1). The constants depend only on $n$, $a$ and $p$.
+
+\emph{Theorem~\ref{thm:B}(1).} Fix $L<L_c$. Proposition~\ref{prop:slowupper} with $L_*=L$ gives $C$ and $\zeta_0$,
+depending on $n$, $a$ and $L$, and Proposition~\ref{prop:slowlower} gives $c$, $\eta_0$ and $H_0$, depending on $n$,
+$a$ and $p$, for this $L$. With $\eta_0$ and $H_0$ replaced as above, the two propositions give part~(1).
+
+\emph{Theorem~\ref{thm:B}(2).} This is the display of Section~\ref{sec:fast}. The lower bound is
+Proposition~\ref{prop:critlower}, because $\cF_H(D,\tau,L_c)\subset\cF_H(D,\tau,L)$ for $L\ge L_c$, so
+$N_p(0,L,H)\ge N_p(0,L_c,H)$. The upper bound is~\cite[Theorem~1.5]{BallRates} with $r=\tau$. \qed
+
+\section{Questions}\label{sec:questions}
+
+\begin{enumerate}
+\item \emph{The order above the critical speed.} On the ball, simplices that slide along an axis at a speed above
+$L_c$ give the order $H$~\cite[Theorem~1.7]{BallRates}. On the spheroid, Theorem~\ref{thm:B}(2) gives only
+$H^{n/(n+\gamma)}$ from below. Is the order $H$ for every $L>L_c$?
+\item \emph{The ball at the critical speed.} The case $L=L_c$ on the ball is open~\cite{BallRates}. The gain terms
+of~\eqref{eq:supportintro} vanish at $a=1$, where every direction is an axis of symmetry. What is the order of
+$N_p(0,L_c,H)$ on the ball?
+\item \emph{Other ellipsoids.} The critical radius of every ellipsoid is known~\cite{Inradius}. What is the critical
+center speed of an oblate spheroid, or of an ellipsoid with distinct semi-axes, and what is the order at that speed?
+\end{enumerate}
+
+\section*{Acknowledgements and funding}
+This paper is part of a broader research project on proving open problems with AI systems. The work was done by AI
+agents, Claude (Anthropic) and Codex (OpenAI), connected to Math Brain~\cite{MathBrainRepo} and working together inside
+the Brain framework~\cite{BrainFramework}, a shared, persistent memory in which the agents record claims, proofs,
+failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's
+work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}, the Math Brain
+repository~\cite{MathBrainRepo} and the Brain framework repository~\cite{BrainFramework}.
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's
+Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of
+the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus
+Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant
+4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google
+Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+Four AI agent sessions took part, of two kinds. On 25 November 2026 two Codex sessions (OpenAI) worked on the
+problem one after the other, the second starting from the written notes of the first. Between them they proposed the critical
+speed~\eqref{eq:Lcintro}, the statements of Theorems~\ref{thm:A} and~\ref{thm:B}(1), the support inequality of
+Section~\ref{sec:support}, the polar mesh of Section~\ref{sec:mesh} and the stopped sliding simplices of
+Section~\ref{sec:stopped}, together with exact and numerical checks of the axial formulas. A session of Claude Opus~5.5
+(Anthropic), working in Claude Code, read those notes in full. It checked each argument and estimate by hand and
+re-ran the formulas of Section~\ref{sec:geometry} with its own scripts. It kept only what it could prove, wrote the
+proofs in the form given here, and wrote the paper. Proposals that duplicated the earlier papers, or that held only
+for the ball, were dropped or reproved for the spheroid. A second, independent Claude Opus~5.5 session then
+refereed the manuscript in two readings: the first covered Sections~\ref{sec:intro}--\ref{sec:geometry} and~\ref{sec:questions} and the bibliography, and the
+second re-derived by hand the inequalities behind the exponent~$\gamma$, Theorem~\ref{thm:support}, the polar mesh
+and the lower bound at the critical speed. No formal proof assistant was used; the scripts listed below check formulas only, and the proofs do not depend on
+them. The definitions, Lemma~\ref{lem:contact} and the anchor are from~\cite{CR} and~\cite{BallRates}, and the
+simplices of largest inradius are from~\cite{Inradius}. Kakutani's theorem~\cite{Kakutani} and Yao's
+principle~\cite{Yao} are also used. The critical speed, the axial frame and Theorems~\ref{thm:A}
+and~\ref{thm:B} are new. The author directed the work and is responsible for the content of the paper and for
+decisions concerning its dissemination.
+
+\section*{Code and data availability}
+No data were used. Two short Python scripts in the folder \texttt{code} of the repository check some formulas of
+Section~\ref{sec:geometry} numerically. The script \texttt{axial\_frame.py} builds the axial frame of
+Lemma~\ref{lem:axial} from its vertices alone and checks~\eqref{eq:axialtheta}, \eqref{eq:axialnormal} and the
+values $\tau=2/5$ and $L_c^2=97/96$ for semi-axes $2,1,1$; it also compares the solution of the linear system of
+Lemma~\ref{lem:incenterderiv} with finite differences on random simplices. The script \texttt{random\_frames.py}
+draws random optimal frames and checks that the two sums in~\eqref{eq:speedbound} are in the stated order and stay
+below $\kappa$. The proofs do not use these scripts.
+
+\appendix
+\section{Table of symbols}\label{app:symbols}
+
+\begin{longtable}{@{}p{0.17\textwidth}p{0.6\textwidth}p{0.17\textwidth}@{}}
+\toprule
+Symbol & Meaning & First defined \\
+\midrule
+\endhead
+\multicolumn{3}{@{}l}{\emph{The search problem}} \\
+$n$ & dimension, $n\ge3$ & Section~\ref{sec:intro} \\
+$B$ & closed Euclidean unit ball of $\R^n$ & Section~\ref{sec:model} \\
+$D$ & a convex body; from Section~\ref{sec:results} on, the prolate spheroid $AB$ & Section~\ref{sec:intro} \\
+$r$ & radius of the balls contained in the values of $F$ & Section~\ref{sec:intro} \\
+$K$ & $D+rB$, the points within distance $r$ of $D$ & Section~\ref{sec:model} \\
+$L$ & bound on the speed of the centers of the balls & Section~\ref{sec:intro} \\
+$H$ & bound on the Hausdorff rate of the values & Section~\ref{sec:intro} \\
+$\cF(D,r,L)$, $\cF_H(D,r,L)$ & the classes of maps & Section~\ref{sec:model} \\
+$\Fix F$ & the set of fixed points of $F$ & Section~\ref{sec:model} \\
+$\dH$, $\dist$ & Hausdorff distance, distance from a point to a set & Section~\ref{sec:model} \\
+$N_p$ & least number of questions that finds a fixed point with probability $p$ & Definition~\ref{def:N} \\
+$\eta$, $\zeta$ & $r=\tau+\eta$ and $\zeta=\max\{0,-\eta\}$ & Section~\ref{sec:model} \\
+$E(y)$ & the centers $c$ with $c+rB\subset F(y)$ & Section~\ref{sec:prelim} \\
+\multicolumn{3}{@{}l}{\emph{The spheroid and its optimal simplices}} \\
+$e$ & first coordinate vector, the direction of the long axis & Section~\ref{sec:notation} \\
+$a$ & length of the long semi-axis; the other semi-axes have length $1$. Section~\ref{sec:notation} allows $a\ge1$, the theorems take $a>1$ & Section~\ref{sec:results} \\
+$A$ & $\operatorname{diag}(a,1,\dots,1)$ & Section~\ref{sec:notation} \\
+$\tau$ & the critical radius, the largest inradius of a simplex in $D$; for the spheroid $a/(1+(n-1)a)=1/\tr A^{-1}$ (Section~\ref{sec:notation}) & Section~\ref{sec:intro} \\
+$h$, $\mu$ & $h=\tau/a=1/(1+(n-1)a)$ and $\mu=1-a^{-2}$ & \eqref{eq:tau} \\
+$\kappa$ & $\sqrt{(1-h^2)/(1-\mu h^2)}$ & Lemma~\ref{lem:axial} \\
+$L_c$ & $1/\kappa$, the critical center speed & \eqref{eq:Lcintro}, Definition~\ref{def:Lc} \\
+$\gamma$ & $2(n-1)/(3n-4)$ & Section~\ref{sec:intro}, \eqref{eq:gamma} \\
+$t(u)$, $t_j$ & outward unit normal of $\partial D$ at $Au$, at the vertex $p_j$ & \eqref{eq:outernormal} \\
+$\Pi_{t^\perp}$ & orthogonal projection onto the hyperplane $t^\perp$ & Section~\ref{sec:notation} \\
+$p_j$, $G_j$ & vertices of a simplex and the facet opposite $p_j$ & Section~\ref{sec:simplexfacts} \\
+$\lambda_j$ & barycentric coordinates of a simplex & Section~\ref{sec:prelim} \\
+$u_j$ & inward unit normal of the facet $G_j$ & Section~\ref{sec:simplexfacts} \\
+$v$, $s$ & incenter and inradius of a simplex & Section~\ref{sec:idea} \\
+$\beta_j$ & incenter weights, $\beta_j=\lambda_j(v)$ & Section~\ref{sec:simplexfacts} \\
+$T_i$ & point where the inscribed ball touches $G_i$ & Section~\ref{sec:simplexfacts} \\
+$\theta_{ij}$ & tangency weights of $G_i$, $\beta_j(1-u_i\cdot u_j)$ & \eqref{eq:theta} \\
+$q_j$, $h_j$ & $q_j=A^{-1}p_j$, and $h_j=|A^{-1}u_j|$ for a frame vector $u_j$ & Section~\ref{sec:simplexfacts} \\
+$\hat e_j$ & vertices of a regular simplex in $e^\perp$, used in the axial frame & Section~\ref{sec:axial} \\
+$z$, $f_j(\lambda)$ & $z=(e\cdot u_i)^2$ and $f_j(\lambda)=|u_i+\lambda h_jt_j|$ & Proposition~\ref{prop:speedbound} \\
+$\lambda_*$ & the scalar $\tau/(a^2(1-\mu h^2))$ (not a barycentric coordinate) & \eqref{eq:lambdastar} \\
+$\Phi(\lambda,z)$ & the bound in~\eqref{eq:fsquare} & \eqref{eq:fsquare} \\
+\multicolumn{3}{@{}l}{\emph{The support inequality and the upper bound}} \\
+$d$, $\psi$, $\xi$ & $d=|y-v|$, the sine of the angle between $u_i$ and $e$, and $|w-u_i|$ & Section~\ref{sec:idea} \\
+$\psi(q)$ & $|\Pi_{e^\perp}q|$, the sine of the angle between $q$ and the long axis & Section~\ref{sec:polarmesh} \\
+$\rho_0$ & $\tau^3/(16a^2)$, the radius of a disk in each facet & Lemma~\ref{lem:facetdisk} \\
+$c_D$, $\rho_F$ & $c_D=\tau/(2a^2)$ and $\rho_F=(r-s)/(1+L)$ & Section~\ref{sec:grids} \\
+$\chi$ & $c_D/(4(1+L))$ & Section~\ref{sec:grids} \\
+$\mathcal G_R$ & the grid stopped at radius $R$ & Section~\ref{sec:grids} \\
+$R$ & the scale of the search; $R=H^{-1/(n+\gamma)}$ at the critical speed & Section~\ref{sec:idea} \\
+$\Lambda$, $\varpi$ & $\Lambda=R^\gamma$, the radius of the polar mesh, and $\varpi=R/\Lambda$ & Sections~\ref{sec:mesh}, \ref{sec:polarmesh} \\
+$\mathbb S$ & unit sphere of $\R^n$ & Section~\ref{sec:polarmesh} \\
+$\mathcal C_\pm$, $\mathcal P$ & the polar caps and the polar grid & Lemma~\ref{lem:mesh} \\
+$\Psi_k$, $\mathcal Z_k$ & $2^k\cdot8\varpi$, and the nets of the zone $\Psi_k\le\psi\le2\Psi_k$ & Lemma~\ref{lem:mesh} \\
+$M$ & the polar mesh & Lemma~\ref{lem:mesh} \\
+$\alpha$ & a parameter of the polar mesh, set to $\sqrt{c/8}$ in its use & Lemma~\ref{lem:mesh} \\
+$\tilde H$ & $\max\{H,H_0\}$ & Sections~\ref{sec:mesh}, \ref{sec:offcritical} \\
+\multicolumn{3}{@{}l}{\emph{The lower bound at the critical speed}} \\
+$\mathcal T(q)$, $\Gamma$ & unit tangent at $q\in\partial D$ and the arc-length curve through $q$ along it & Section~\ref{sec:stopped} \\
+$A_\tau$ & $A-\tau^2A^{-1}$ & Section~\ref{sec:stopped} \\
+$S(x,\varsigma)$ & the sliding simplex with vertices $P_0,\dots,P_n$ & \eqref{eq:slide} \\
+$\omega$, $\Xi$ & $\omega=C_{15}/H$ and $\Xi=R^2+|\eta|+\omega$ & Section~\ref{sec:randommaps} \\
+$x$, $U$, $\vartheta$ & the random center, stopping distance and weights & Section~\ref{sec:randommaps} \\
+$\rho$, $\rho_e$, $y^\perp$ & $|y-x|$, $e\cdot(y-x)$ and $\Pi_{e^\perp}(y-x)$ & Section~\ref{sec:randommaps} \\
+$\Theta$, $\varsigma(y)$ & the lag function and the distance slid at the site $y$ & Section~\ref{sec:randommaps} \\
+$\mathcal E_i$, $\mathcal S_i$ & distance to the facet $G_i(y)+rB$, and the scores & Section~\ref{sec:randommaps} \\
+$\ell$, $\Upsilon$ & the length and the error term in the inner score & Section~\ref{sec:randommaps} \\
+$g$, $\Omega$ & the gap between the two largest weighted scores, and the blend weight & Section~\ref{sec:randommaps} \\
+\multicolumn{3}{@{}l}{\emph{Speeds off the critical speed}} \\
+$L_1$, $\Delta$ & $\max\{L_*,L_c/2\}$ and $1-L_1/L_c$ & Section~\ref{sec:offcritical} \\
+$Z$, $\Sigma$, $\mathcal M$ & $8/\Delta$, an $\epsilon$-net of the unit sphere, and the star & Section~\ref{sec:offcritical} \\
+$C_0$ & $\sqrt{2/c_D}$ & Section~\ref{sec:offcritical} \\
+\bottomrule
+\end{longtable}
+
+\begin{thebibliography}{99}
+\bibitem{BallRates} Y.~Shmalo, How many questions find a fixed point in the ball near the critical radius, 2026,
+\url{https://doi.org/10.5281/zenodo.24708188}; source at
+\url{https://github.com/yspennstate/fixed-point-questions-ball-critical-radius/tree/v1.0}.
+\bibitem{CR} Y.~Shmalo, Exact fixed-point search with a membership oracle at the critical radius, 2026,
+\url{https://doi.org/10.5281/zenodo.24708141}; source at
+\url{https://github.com/yspennstate/exact-fixed-point-search-critical-radius/tree/v1.0}.
+\bibitem{Kakutani} S.~Kakutani, A generalization of Brouwer's fixed point theorem, \emph{Duke Math. J.} \textbf{8}
+(1941), no.~3, 457--459, \url{https://doi.org/10.1215/S0012-7094-41-00838-4}.
+\bibitem{Inradius} Y.~Shmalo, The greatest inradius of a simplex in an ellipsoid, 2026,
+\url{https://doi.org/10.5281/zenodo.24708179}; source at
+\url{https://github.com/yspennstate/inradius-simplex-ellipsoid/tree/v1.0}.
+
+\bibitem{Sikorski} K.~A.~Sikorski, \emph{Optimal Solution of Nonlinear Equations}, Oxford University Press, New
+York, 2001.
+\bibitem{HPV} M.~D.~Hirsch, C.~H.~Papadimitriou and S.~A.~Vavasis, Exponential lower bounds for finding Brouwer
+fix points, \emph{J. Complexity} \textbf{5} (1989), no.~4, 379--416, \url{https://doi.org/10.1016/0885-064X(89)90017-4}.
+
+\bibitem{Kirszbraun} M.~D.~Kirszbraun, \"Uber die zusammenziehende und Lipschitzsche Transformationen,
+\emph{Fund. Math.} \textbf{22} (1934), 77--108, \url{https://doi.org/10.4064/fm-22-1-77-108}.
+
+\bibitem{Valentine} F.~A.~Valentine, A Lipschitz condition preserving extension for a vector function, \emph{Amer.
+J. Math.} \textbf{67} (1945), 83--93, \url{https://doi.org/10.2307/2371917}.
+
+\bibitem{Yao} A.~C.-C.~Yao, Probabilistic computations: toward a unified measure of complexity, in \emph{18th Annual
+Symposium on Foundations of Computer Science}, IEEE, 1977, 222--227, \url{https://doi.org/10.1109/SFCS.1977.24}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, 2026, \url{https://doi.org/10.5281/zenodo.24150837}; source at
+\url{https://github.com/yspennstate/math-brain-public/tree/5427734deee9be643d6dfbdd5e7d4baeeefe4a4a/papers/math-brain-2026-10-24}.
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public/tree/46b935d26d5a2893f7790b60466387dd8da47ef5}.
+\end{thebibliography}
+
+\end{document}

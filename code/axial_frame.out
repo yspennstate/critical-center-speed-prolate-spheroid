@@ -1,0 +1,40 @@
+n=3 a=2.0: tau=0.400000 r=0.400000 |centre|=1.01e-16 on_ellipsoid_err=1.1e-16
+  inward normals equal u_i: True
+  max |u_i.p_j + tau| (i!=j): 3.3e-16
+  |Pi_{t_j perp} e| = [0.99483201 0.99483201 0.99483201]  1/Lc = 0.994832007
+  theta_{i0}, i>=1: [0.2 0.2 0.2]  row sums: [1. 1. 1. 1.]
+  (18) theta_i0=h, theta_ij=ah, theta_0j=1/n: max error 1.1e-16
+  (19) h_j^2=1-mu h^2, e.t_j=-h/(a sqrt(1-mu h^2)), |Pi e|=kappa: max error 2.2e-16; kappa*Lc-1=0.0e+00
+  max vertex speed: 1.00519484  Lc: 1.00519484
+  eps=1e-05: incentre derivative [ 1. -0.  0.], radius derivative 0.00e+00
+  eps=1e-06: incentre derivative [ 1. -0.  0.], radius derivative -2.78e-11
+  chart: |x' - (A - tau^2 A^-1) d| = 4.9e-11  s'=0.0e+00
+  (2,1,1): tau == 2/5: True   Lc^2 == 97/96: True
+  Lc at a=1 equals n/sqrt(n^2-1): True
+n=4 a=1.7: tau=0.278689 r=0.278689 |centre|=8.66e-17 on_ellipsoid_err=1.1e-16
+  inward normals equal u_i: True
+  max |u_i.p_j + tau| (i!=j): 2.2e-16
+  |Pi_{t_j perp} e| = [0.995256 0.995256 0.995256 0.995256]  1/Lc = 0.995256001
+  theta_{i0}, i>=1: [0.16393443 0.16393443 0.16393443 0.16393443]  row sums: [1. 1. 1. 1. 1.]
+  (18) theta_i0=h, theta_ij=ah, theta_0j=1/n: max error 5.6e-17
+  (19) h_j^2=1-mu h^2, e.t_j=-h/(a sqrt(1-mu h^2)), |Pi e|=kappa: max error 1.1e-16; kappa*Lc-1=0.0e+00
+  max vertex speed: 1.004766612  Lc: 1.004766612
+  eps=1e-05: incentre derivative [ 1. -0.  0. -0.], radius derivative 0.00e+00
+  eps=1e-06: incentre derivative [ 1. -0.  0. -0.], radius derivative 0.00e+00
+  chart: |x' - (A - tau^2 A^-1) d| = 3.8e-11  s'=-2.8e-11
+  Lc at a=1 equals n/sqrt(n^2-1): True
+n=5 a=3.0: tau=0.230769 r=0.230769 |centre|=2.21e-16 on_ellipsoid_err=2.2e-16
+  inward normals equal u_i: True
+  max |u_i.p_j + tau| (i!=j): 3.3e-16
+  |Pi_{t_j perp} e| = [0.99966948 0.99966948 0.99966948 0.99966948 0.99966948]  1/Lc = 0.999669476
+  theta_{i0}, i>=1: [0.07692308 0.07692308 0.07692308 0.07692308 0.07692308]  row sums: [1. 1. 1. 1. 1. 1.]
+  (18) theta_i0=h, theta_ij=ah, theta_0j=1/n: max error 1.4e-16
+  (19) h_j^2=1-mu h^2, e.t_j=-h/(a sqrt(1-mu h^2)), |Pi e|=kappa: max error 3.3e-16; kappa*Lc-1=-1.1e-16
+  max vertex speed: 1.000330633  Lc: 1.000330633
+  eps=1e-05: incentre derivative [ 1.  0.  0. -0.  0.], radius derivative 0.00e+00
+  eps=1e-06: incentre derivative [ 1. -0.  0.  0.  0.], radius derivative 2.78e-11
+  chart: |x' - (A - tau^2 A^-1) d| = 6.1e-11  s'=0.0e+00
+  Lc at a=1 equals n/sqrt(n^2-1): True
+Lemma 3.7, random simplex n=3: |(v', s') - finite difference| = 1.8e-10
+Lemma 3.7, random simplex n=4: |(v', s') - finite difference| = 1.3e-10
+Lemma 3.7, random simplex n=6: |(v', s') - finite difference| = 1.7e-10

@@ -1,0 +1,4 @@
+n=3 a=2.0: kappa=1/Lc=0.994832007  over 4000 random frames: max left sum=0.994821115  max middle sum=0.994829865  max(left-middle)=0.0e+00  frame rebuild err=1.1e-12
+n=3 a=1.2: kappa=1/Lc=0.968656793  over 4000 random frames: max left sum=0.968629732  max middle sum=0.968639351  max(left-middle)=0.0e+00  frame rebuild err=1.5e-14
+n=4 a=1.7: kappa=1/Lc=0.995256001  over 4000 random frames: max left sum=0.995027076  max middle sum=0.995206437  max(left-middle)=0.0e+00  frame rebuild err=2.6e-14
+n=5 a=3.0: kappa=1/Lc=0.999669476  over 4000 random frames: max left sum=0.995783397  max middle sum=0.999476111  max(left-middle)=0.0e+00  frame rebuild err=1.3e-13
